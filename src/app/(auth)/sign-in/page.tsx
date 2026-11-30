@@ -4,8 +4,9 @@ import { AuthShell } from "@/components/auth/auth-shell";
 export default function SignInPage() {
   return (
     <AuthShell
-      title="Sign in"
-      description="Use your shared EKO TV / City TV account."
+      mode="sign-in"
+      title="Welcome back"
+      description="Sign in with your shared EKO TV & The City TV pass."
     >
       <SignInForm />
     </AuthShell>

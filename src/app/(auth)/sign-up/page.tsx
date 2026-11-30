@@ -4,8 +4,9 @@ import { AuthShell } from "@/components/auth/auth-shell";
 export default function SignUpPage() {
   return (
     <AuthShell
-      title="Create an account"
-      description="One account works for both EKO TV and City TV."
+      mode="sign-up"
+      title="Create your account"
+      description="One account unlocks both EKO TV and The City TV."
     >
       <SignUpForm />
     </AuthShell>

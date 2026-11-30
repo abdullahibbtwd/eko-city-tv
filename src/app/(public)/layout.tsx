@@ -1,4 +1,4 @@
-import { SiteHeader } from "@/components/site-header";
+import { PublicShell } from "@/components/public-shell";
 import { getSession } from "@/server/auth/session";
 
 export const instant = false;
@@ -12,14 +12,15 @@ export default async function PublicLayout({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <SiteHeader
+      <PublicShell
         user={
           session
             ? { name: session.user.name, email: session.user.email }
             : null
         }
-      />
-      {children}
+      >
+        {children}
+      </PublicShell>
     </div>
   );
 }
