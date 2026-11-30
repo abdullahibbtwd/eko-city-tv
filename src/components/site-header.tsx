@@ -61,6 +61,7 @@ export function SiteHeader({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const isLanding = pathname === "/";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -123,15 +124,29 @@ export function SiteHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 border-b border-[color:var(--brand-border,var(--hairline))] bg-[color:var(--brand-surface,var(--linen))]/95 text-[color:var(--brand-ink,var(--ink))] backdrop-blur-xl">
+      <header
+        className={cn(
+          "z-40 h-14 transition-colors",
+          isLanding
+            ? "absolute inset-x-0 top-0 bg-transparent text-white"
+            : "sticky top-0 border-b border-[color:var(--brand-border,var(--hairline))] bg-[color:var(--brand-surface,var(--linen))]/95 text-[color:var(--brand-ink,var(--ink))] backdrop-blur-xl",
+        )}
+      >
         <div className="mx-auto flex h-full w-full max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-7 xl:gap-9">
+          <div className="flex h-full items-center gap-7 xl:gap-9">
             <Link
               href="/"
               className="group flex shrink-0 items-center gap-2 focus-visible:outline-none"
               onClick={() => setMobileOpen(false)}
             >
-              <span className="text-ink text-[17px] font-extrabold tracking-[-0.03em] sm:text-lg">
+              <span
+                className={cn(
+                  "text-[17px] font-extrabold tracking-[-0.03em] sm:text-lg",
+                  isLanding
+                    ? "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]"
+                    : "text-ink",
+                )}
+              >
                 PLAYFORM
               </span>
               <span
@@ -160,9 +175,13 @@ export function SiteHeader({
                     href={link.href}
                     className={cn(
                       "relative flex h-full items-center text-[13px] whitespace-nowrap transition-colors",
-                      active
-                        ? "text-ink after:bg-eko font-semibold after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full"
-                        : "text-slate hover:text-ink font-medium",
+                      isLanding
+                        ? active
+                          ? "after:bg-eko font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] after:absolute after:inset-x-0 after:bottom-2.5 after:h-[2.5px] after:rounded-full"
+                          : "font-medium text-white/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] hover:text-white"
+                        : active
+                          ? "text-ink after:bg-eko font-semibold after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full"
+                          : "text-slate hover:text-ink font-medium",
                     )}
                   >
                     {link.label}
@@ -178,7 +197,12 @@ export function SiteHeader({
               variant="ghost"
               size="icon"
               onClick={() => setSearchOpen(true)}
-              className="text-slate hover:bg-canvas hover:text-ink size-10 rounded-full sm:size-9"
+              className={cn(
+                "size-10 rounded-full sm:size-9",
+                isLanding
+                  ? "text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] hover:bg-white/15 hover:text-white"
+                  : "text-slate hover:bg-canvas hover:text-ink",
+              )}
               aria-label="Search titles and channels"
             >
               <Search className="size-4" />
@@ -191,13 +215,23 @@ export function SiteHeader({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="text-slate hover:bg-canvas hover:text-ink relative size-10 rounded-full sm:size-9"
+                    className={cn(
+                      "relative size-10 rounded-full sm:size-9",
+                      isLanding
+                        ? "text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] hover:bg-white/15 hover:text-white"
+                        : "text-slate hover:bg-canvas hover:text-ink",
+                    )}
                     aria-label="Notifications"
                   />
                 }
               >
                 <Bell className="size-4" />
-                <span className="bg-eko ring-linen absolute top-2.5 right-2.5 size-1.5 rounded-full ring-2" />
+                <span
+                  className={cn(
+                    "bg-eko absolute top-2.5 right-2.5 size-1.5 rounded-full ring-2",
+                    isLanding ? "ring-black/50" : "ring-linen",
+                  )}
+                />
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
@@ -245,15 +279,30 @@ export function SiteHeader({
                   render={
                     <button
                       type="button"
-                      className="border-hairline bg-canvas text-ink hover:border-eko/30 hidden items-center gap-1.5 rounded-full border py-1 pr-2 pl-1 text-xs font-semibold transition sm:inline-flex"
+                      className={cn(
+                        "hidden items-center gap-1.5 rounded-full border py-1 pr-2 pl-1 text-xs font-semibold transition sm:inline-flex",
+                        isLanding
+                          ? "border-white/30 bg-black/35 text-white backdrop-blur-md hover:border-white/60"
+                          : "border-hairline bg-canvas text-ink hover:border-eko/30",
+                      )}
                       aria-label="Account menu"
                     />
                   }
                 >
-                  <span className="bg-eko-soft text-eko inline-flex size-7 items-center justify-center rounded-full text-[11px] font-bold">
+                  <span
+                    className={cn(
+                      "inline-flex size-7 items-center justify-center rounded-full text-[11px] font-bold",
+                      isLanding ? "bg-eko text-white" : "bg-eko-soft text-eko",
+                    )}
+                  >
                     {initials}
                   </span>
-                  <ChevronDown className="text-slate size-3.5" />
+                  <ChevronDown
+                    className={cn(
+                      "size-3.5",
+                      isLanding ? "text-white/85" : "text-slate",
+                    )}
+                  />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
@@ -306,7 +355,12 @@ export function SiteHeader({
               type="button"
               variant="ghost"
               size="icon"
-              className="text-ink hover:bg-canvas size-10 rounded-full lg:hidden"
+              className={cn(
+                "size-10 rounded-full lg:hidden",
+                isLanding
+                  ? "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] hover:bg-white/15"
+                  : "text-ink hover:bg-canvas",
+              )}
               onClick={() => setMobileOpen((value) => !value)}
               aria-expanded={mobileOpen}
               aria-label="Toggle navigation menu"

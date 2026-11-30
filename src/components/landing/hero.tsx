@@ -111,11 +111,11 @@ export function LandingHero({
           );
         })}
 
-        {/* Mobile-first & desktop editorial gradient scrims */}
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(18,18,20,0.22)_0%,rgba(18,18,20,0.45)_48%,rgba(18,18,20,0.94)_100%)] sm:bg-[linear-gradient(90deg,rgba(18,18,20,0.92)_0%,rgba(18,18,20,0.72)_38%,rgba(18,18,20,0.22)_68%,rgba(18,18,20,0.34)_100%)]" />
-        <div className="pointer-events-none absolute inset-0 sm:bg-[linear-gradient(180deg,rgba(18,18,20,0.18)_0%,rgba(18,18,20,0.02)_45%,rgba(18,18,20,0.82)_100%)]" />
+        {/* Mobile-first, desktop editorial & top navbar readability scrims */}
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(18,18,20,0.72)_0%,rgba(18,18,20,0.34)_35%,rgba(18,18,20,0.94)_100%)] sm:bg-[linear-gradient(90deg,rgba(18,18,20,0.92)_0%,rgba(18,18,20,0.72)_38%,rgba(18,18,20,0.22)_68%,rgba(18,18,20,0.34)_100%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(18,18,20,0.72)_0%,rgba(18,18,20,0.18)_24%,rgba(18,18,20,0.02)_52%,rgba(18,18,20,0.85)_100%)]" />
 
-        <div className="relative mx-auto flex min-h-[420px] w-full max-w-[1560px] flex-col justify-end px-4 pt-12 pb-6 sm:min-h-[470px] sm:px-6 sm:pb-8 lg:min-h-0 lg:flex-1 lg:justify-center lg:px-10 lg:py-4">
+        <div className="relative mx-auto flex min-h-[440px] w-full max-w-[1560px] flex-col justify-end px-4 pt-20 pb-6 sm:min-h-[490px] sm:px-6 sm:pt-24 sm:pb-8 lg:min-h-0 lg:flex-1 lg:justify-center lg:px-10 lg:pt-16 lg:pb-5">
           <div
             key={current.id}
             className="max-w-lg space-y-2.5 sm:space-y-3 lg:space-y-2 xl:space-y-2.5"

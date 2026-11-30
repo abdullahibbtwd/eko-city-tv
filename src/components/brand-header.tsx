@@ -16,7 +16,12 @@ import {
   X,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { brandHref, getBrandTheme, type BrandTheme } from "@/lib/brands";
+import {
+  brandHref,
+  brandSlugs,
+  getBrandTheme,
+  type BrandTheme,
+} from "@/lib/brands";
 import {
   continueWatching,
   liveChannels,
@@ -115,27 +120,37 @@ export function BrandHeader({
       .slice(0, 8);
   }, [brand.shortName, brand.slug, query]);
 
+  const stations = brandSlugs.map((slug) => getBrandTheme(slug));
+
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 border-b border-[var(--brand-border)] bg-[var(--brand-surface)]/95 text-[var(--brand-ink)] backdrop-blur-md">
-        <div className="mx-auto flex h-full w-full max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-          <div className="flex min-w-0 items-center gap-6 lg:gap-10">
-            <Link
-              href={brandHref(brand.slug)}
-              className="group flex items-center gap-2.5 focus-visible:outline-none"
-              onClick={() => setMobileOpen(false)}
-            >
-              <span
-                className="size-2 shrink-0 rounded-full bg-[var(--brand-primary)]"
-                aria-hidden="true"
-              />
-              <span className="font-display text-lg font-bold tracking-[-0.02em] sm:text-xl">
-                {brand.wordmark}
-              </span>
-              <span className="hidden border-l border-[var(--brand-border)] pl-2.5 font-mono text-[10px] tracking-[0.12em] text-[var(--brand-muted)] uppercase sm:inline">
-                {brand.stationLabel}
-              </span>
-            </Link>
+      <header className="sticky top-0 z-40 border-b border-[var(--brand-border)] bg-[var(--brand-surface)]/95 text-[var(--brand-ink)] backdrop-blur-md">
+        <div className="mx-auto flex h-14 w-full max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+          <div className="flex h-full min-w-0 items-center gap-6 lg:gap-9">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--brand-border)] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[var(--brand-muted)] uppercase transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-ink)]"
+                aria-label="Back to PLAYFORM home"
+              >
+                <Play className="size-2.5 fill-current" />
+                <span className="hidden sm:inline">PLAYFORM</span>
+              </Link>
+
+              <Link
+                href={brandHref(brand.slug)}
+                className="group flex min-w-0 items-center gap-2 focus-visible:outline-none"
+                onClick={() => setMobileOpen(false)}
+              >
+                <span
+                  className="size-2 shrink-0 rounded-full bg-[var(--brand-primary)]"
+                  aria-hidden="true"
+                />
+                <span className="font-display truncate text-lg font-bold tracking-[-0.02em] sm:text-xl">
+                  {brand.wordmark}
+                </span>
+              </Link>
+            </div>
 
             <nav
               aria-label={`${brand.name} navigation`}
@@ -164,25 +179,47 @@ export function BrandHeader({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <Link
-              href="/"
-              className="hidden text-xs font-medium text-[var(--brand-muted)] transition hover:text-[var(--brand-ink)] xl:inline"
+            {/* Compact Desktop TV Station Switcher */}
+            <nav
+              aria-label="Switch TV station"
+              className="hidden items-center rounded-full border border-[var(--brand-border)] bg-[var(--brand-card-alt)] p-0.5 md:inline-flex"
             >
-              PLAYFORM
-            </Link>
-
-            <span
-              className="hidden h-3.5 w-px bg-[var(--brand-border)] xl:inline"
-              aria-hidden="true"
-            />
-
-            <Link
-              href={brandHref(sister.slug)}
-              className="hidden items-center gap-1 text-xs font-semibold text-[var(--brand-ink)] transition hover:text-[var(--brand-primary)] sm:inline-flex"
-            >
-              {sister.wordmark}
-              <ArrowUpRight className="size-3.5 text-[var(--brand-muted)]" />
-            </Link>
+              {stations.map((station) => {
+                const isCurrent = station.slug === brand.slug;
+                return (
+                  <Link
+                    key={station.slug}
+                    href={brandHref(station.slug)}
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap transition",
+                      isCurrent
+                        ? "shadow-xs"
+                        : "text-[var(--brand-muted)] hover:text-[var(--brand-ink)]",
+                    )}
+                    style={
+                      isCurrent
+                        ? {
+                            backgroundColor: brand.ctaBg,
+                            color: brand.ctaInk,
+                          }
+                        : undefined
+                    }
+                  >
+                    <span
+                      className="size-1.5 shrink-0 rounded-full"
+                      style={{
+                        backgroundColor: isCurrent
+                          ? brand.ctaInk
+                          : station.primary,
+                      }}
+                      aria-hidden="true"
+                    />
+                    {station.slug === "city" ? "City TV" : station.name}
+                  </Link>
+                );
+              })}
+            </nav>
 
             <Button
               type="button"
@@ -279,6 +316,52 @@ export function BrandHeader({
             </Button>
           </div>
         </div>
+
+        {/* Mobile Always-Visible TV Station Switcher */}
+        <nav
+          aria-label="Switch TV station"
+          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-[var(--brand-border)]/70 px-4 py-1.5 md:hidden"
+        >
+          <Link
+            href="/"
+            className="shrink-0 rounded-full border border-[var(--brand-border)] px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[var(--brand-muted)] transition hover:text-[var(--brand-ink)]"
+          >
+            All TV
+          </Link>
+          {stations.map((station) => {
+            const isCurrent = station.slug === brand.slug;
+            return (
+              <Link
+                key={station.slug}
+                href={brandHref(station.slug)}
+                aria-current={isCurrent ? "page" : undefined}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold whitespace-nowrap transition",
+                  isCurrent
+                    ? "border-transparent shadow-xs"
+                    : "border-[var(--brand-border)] bg-[var(--brand-card-alt)] text-[var(--brand-ink)]",
+                )}
+                style={
+                  isCurrent
+                    ? {
+                        backgroundColor: brand.ctaBg,
+                        color: brand.ctaInk,
+                      }
+                    : undefined
+                }
+              >
+                <span
+                  className="size-1.5 shrink-0 rounded-full"
+                  style={{
+                    backgroundColor: isCurrent ? brand.ctaInk : station.primary,
+                  }}
+                  aria-hidden="true"
+                />
+                {station.slug === "city" ? "City TV" : station.name}
+              </Link>
+            );
+          })}
+        </nav>
 
         {mobileOpen && (
           <div className="border-t border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 pt-3 pb-5 lg:hidden">
