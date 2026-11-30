@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Compass, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, TrendingUp } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -23,12 +23,10 @@ export function TrendingRail({
   items = defaultTrending,
   brand,
   title = "Trending on PLAYFORM",
-  subtitle = "Daily Top 10 Streaming Leaders in West Africa",
 }: {
   items?: TrendingItem[];
   brand?: BrandSlug;
   title?: string;
-  subtitle?: string;
 }) {
   const list = brand
     ? items.filter((item) => item.brand === brand || item.brand === "both")
@@ -54,7 +52,7 @@ export function TrendingRail({
   function scrollByDirection(direction: "prev" | "next") {
     const el = railRef.current;
     if (!el) return;
-    const distance = Math.max(el.clientWidth * 0.75, 260);
+    const distance = Math.max(el.clientWidth * 0.65, 260);
     el.scrollBy({
       left: direction === "next" ? distance : -distance,
       behavior: "smooth",
@@ -66,119 +64,89 @@ export function TrendingRail({
       <section
         id="trending"
         aria-labelledby="trending-heading"
-        className="scroll-mt-20 space-y-4 sm:space-y-5"
+        className="scroll-mt-16 space-y-2"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span
-              className="border-eko/20 bg-eko-soft text-eko inline-flex size-9 shrink-0 items-center justify-center rounded-full border"
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <TrendingUp
+              className="text-eko size-4 shrink-0"
               aria-hidden="true"
+            />
+            <h2
+              id="trending-heading"
+              className="text-ink text-sm font-bold tracking-tight sm:text-[15px]"
             >
-              <Compass className="size-4" />
-            </span>
-            <div>
-              <h2
-                id="trending-heading"
-                className="font-display text-ink text-xl font-semibold tracking-tight sm:text-2xl lg:text-[1.75rem]"
-              >
-                {title}
-              </h2>
-              <p className="text-slate text-xs sm:text-[13px]">{subtitle}</p>
-            </div>
+              {title}
+            </h2>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="border-hairline bg-linen text-slate rounded-full border px-3 py-1 text-[11px] font-medium">
-              Updated 12m ago
-            </span>
-            <div className="hidden items-center gap-1.5 sm:flex">
+          <div className="flex items-center gap-1">
+            {canScrollLeft && (
               <button
                 type="button"
                 onClick={() => scrollByDirection("prev")}
-                disabled={!canScrollLeft}
                 aria-label="Scroll trending titles left"
-                className="border-hairline bg-linen text-ink hover:border-eko/40 hover:bg-canvas inline-flex size-8 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-40"
+                className="border-hairline bg-linen text-ink hover:border-eko/40 hover:bg-canvas inline-flex size-6 items-center justify-center rounded-full border transition"
               >
-                <ChevronLeft className="size-4" />
+                <ChevronLeft className="size-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => scrollByDirection("next")}
-                disabled={!canScrollRight}
-                aria-label="Scroll trending titles right"
-                className="border-hairline bg-linen text-ink hover:border-eko/40 hover:bg-canvas inline-flex size-8 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronRight className="size-4" />
-              </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={() => scrollByDirection("next")}
+              disabled={!canScrollRight}
+              aria-label="Scroll trending titles right"
+              className="border-hairline bg-linen text-ink hover:border-eko/40 hover:bg-canvas inline-flex size-6 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronRight className="size-3.5" />
+            </button>
           </div>
         </div>
 
-        <div
-          ref={railRef}
-          onScroll={syncScrollButtons}
-          className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-4 sm:px-0"
-        >
-          {list.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setSelected(item)}
-              className="group border-hairline bg-linen hover:ambient-lift w-[64vw] max-w-[235px] shrink-0 snap-start overflow-hidden rounded-xl border text-left transition duration-300 hover:-translate-y-0.5 sm:w-[calc((100%-2*1rem)/3)] sm:max-w-none lg:w-[calc((100%-4*1rem)/5)]"
-            >
-              <div className="bg-hero relative aspect-[4/3] overflow-hidden">
+        <div className="relative flex items-center">
+          <div
+            ref={railRef}
+            onScroll={syncScrollButtons}
+            className="no-scrollbar -mx-4 flex w-full snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 lg:gap-3.5"
+          >
+            {list.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSelected(item)}
+                className="group border-hairline bg-hero hover:ambient-lift relative h-[92px] w-[60vw] max-w-[220px] shrink-0 snap-start overflow-hidden rounded-lg border text-left transition duration-300 hover:-translate-y-0.5 sm:w-[calc((100%-2*0.75rem)/3)] sm:max-w-none lg:h-[clamp(76px,10dvh,98px)] lg:w-[calc((100%-4*0.875rem)/5)]"
+              >
                 <Image
                   src={item.image}
                   alt={item.title}
                   fill
-                  className="object-cover saturate-[0.95] transition duration-500 group-hover:scale-[1.04] group-hover:saturate-100"
-                  sizes="(max-width: 640px) 64vw, (max-width: 1024px) 32vw, 20vw"
+                  className="object-cover object-[center_22%] saturate-[0.95] transition duration-500 group-hover:scale-[1.04] group-hover:saturate-100"
+                  sizes="(max-width: 640px) 60vw, (max-width: 1024px) 32vw, 20vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/15" />
+                <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,18,20,0.92)_0%,rgba(18,18,20,0.58)_52%,rgba(18,18,20,0.12)_100%)]" />
 
-                <span className="absolute top-2.5 left-2.5 inline-flex size-7 items-center justify-center rounded-full border border-white/20 bg-black/65 text-[11px] font-bold text-white backdrop-blur-xs">
-                  {item.rank}
-                </span>
-
-                <span
-                  className={cn(
-                    "absolute top-2.5 right-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-[0.05em] uppercase shadow-xs",
-                    item.badge.tone === "eko" && "bg-eko text-white",
-                    item.badge.tone === "city" && "bg-city text-white",
-                    item.badge.tone === "neutral" &&
-                      "bg-ink/90 border border-white/20 text-white",
-                  )}
-                >
-                  {item.badge.label}
-                </span>
-
-                <div className="absolute inset-x-3 bottom-2.5 space-y-0.5">
-                  <p
-                    className={cn(
-                      "text-[9px] font-bold tracking-[0.09em] uppercase",
-                      item.brand === "city"
-                        ? "text-[#bdddff]"
-                        : "text-[#f5b89a]",
-                    )}
-                  >
-                    {item.categoryTag}
-                  </p>
-                  <h3 className="truncate text-sm font-extrabold tracking-tight text-white uppercase sm:text-[15px]">
+                <div className="relative flex h-full flex-col justify-center px-3">
+                  <h3 className="max-w-[66%] text-[13px] leading-[1.08] font-extrabold tracking-tight text-white uppercase sm:text-sm">
                     {item.title}
                   </h3>
+                  <p className="mt-1 text-[9px] font-semibold tracking-[0.08em] text-white/65 uppercase">
+                    {item.genre} · {item.resolution}
+                  </p>
                 </div>
-              </div>
+              </button>
+            ))}
+          </div>
 
-              <div className="flex items-center justify-between gap-2 px-3 py-2.5">
-                <p className="text-slate truncate text-[11px] font-medium">
-                  {item.genre} · {item.meta}
-                </p>
-                <span className="border-hairline bg-canvas text-ink/80 shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold">
-                  {item.resolution}
-                </span>
-              </div>
+          {canScrollRight && (
+            <button
+              type="button"
+              onClick={() => scrollByDirection("next")}
+              aria-label="More trending titles"
+              className="text-ink/70 hover:text-ink hidden pl-1.5 transition lg:inline-flex"
+            >
+              <ChevronRight className="size-4" />
             </button>
-          ))}
+          )}
         </div>
       </section>
 

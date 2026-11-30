@@ -21,13 +21,11 @@ export default async function BrandHomePage({
   if (!isBrandSlug(slug)) notFound();
 
   const brand = getBrandTheme(slug);
-  const sister = getBrandTheme(brand.sister);
 
   return (
     <main className="flex flex-1 flex-col overflow-x-clip bg-[var(--brand-canvas)] text-[var(--brand-ink)]">
       <StationExperience
         brand={brand}
-        sister={sister}
         slides={getBrandHeroSlides(slug)}
         continueItems={getBrandContinueWatching(slug)}
         catalogue={getBrandTrending(slug)}

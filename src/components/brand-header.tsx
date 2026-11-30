@@ -45,7 +45,7 @@ export function BrandHeader({
   user,
 }: {
   brand: BrandTheme;
-  user: { name: string; email: string } | null;
+  user: { name?: string | null; email: string } | null;
 }) {
   const router = useRouter();
   const sister = getBrandTheme(brand.sister);
@@ -61,8 +61,8 @@ export function BrandHeader({
   }
 
   const initials = user
-    ? user.name
-        .split(" ")
+    ? (user.name ?? user.email)
+        .split(/[\s@]+/)
         .filter(Boolean)
         .slice(0, 2)
         .map((part) => part[0]?.toUpperCase() ?? "")
@@ -117,8 +117,8 @@ export function BrandHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--brand-border)] bg-[var(--brand-surface)]/95 text-[var(--brand-ink)] backdrop-blur-md">
-        <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6 lg:px-10">
+      <header className="sticky top-0 z-40 h-14 border-b border-[var(--brand-border)] bg-[var(--brand-surface)]/95 text-[var(--brand-ink)] backdrop-blur-md">
+        <div className="mx-auto flex h-full w-full max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           <div className="flex min-w-0 items-center gap-6 lg:gap-10">
             <Link
               href={brandHref(brand.slug)}
@@ -139,7 +139,7 @@ export function BrandHeader({
 
             <nav
               aria-label={`${brand.name} navigation`}
-              className="hidden items-center gap-6 lg:flex"
+              className="hidden h-full items-center gap-6 lg:flex"
             >
               {brand.nav.map((link) => {
                 const isHash = link.href.includes("#");
@@ -150,9 +150,9 @@ export function BrandHeader({
                     key={link.label}
                     href={link.href}
                     className={cn(
-                      "relative py-5 text-[13px] whitespace-nowrap transition-colors",
+                      "relative flex h-full items-center text-[13px] whitespace-nowrap transition-colors",
                       active
-                        ? "font-semibold text-[var(--brand-ink)] after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:bg-[var(--brand-primary)]"
+                        ? "font-semibold text-[var(--brand-ink)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--brand-primary)]"
                         : "text-[var(--brand-muted)] hover:text-[var(--brand-ink)]",
                     )}
                   >
@@ -218,7 +218,7 @@ export function BrandHeader({
                 >
                   <div className="px-2.5 py-2">
                     <p className="truncate text-xs font-semibold">
-                      {user.name}
+                      {user.name?.trim() || user.email}
                     </p>
                     <p className="truncate text-[11px] text-[var(--brand-muted)]">
                       {user.email}

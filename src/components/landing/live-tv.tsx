@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Play, Radio } from "lucide-react";
+import { Play, Tv } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -18,6 +18,16 @@ import {
 } from "@/lib/landing-content";
 import { brandHref } from "@/lib/brands";
 import { cn } from "@/lib/utils";
+
+const channelStyles: Record<string, string> = {
+  "live-1": "from-[#5e2b19] via-[#7c3b24] to-[#4a2113] border-eko/50",
+  "live-2": "from-[#21364b] via-[#314f6c] to-[#19293a] border-city/50",
+  "live-3": "from-[#18181b] via-[#27272a] to-[#141416] border-white/15",
+  "live-4": "from-[#542218] via-[#6e2f20] to-[#3f1911] border-eko/45",
+  "live-5": "from-[#35231b] via-[#4b3126] to-[#261913] border-eko/35",
+  "live-6": "from-[#1e3244] via-[#2a455d] to-[#162533] border-city/45",
+  "live-7": "from-[#1c232d] via-[#283240] to-[#13181f] border-city/35",
+};
 
 export function LiveTv({
   items = defaultChannels,
@@ -38,79 +48,61 @@ export function LiveTv({
       <section
         id="live-tv"
         aria-labelledby="live-tv-heading"
-        className="scroll-mt-20 space-y-4 sm:space-y-5"
+        className="scroll-mt-16 space-y-2"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span
-              className="border-eko/20 bg-eko-soft text-eko inline-flex size-9 shrink-0 items-center justify-center rounded-full border"
-              aria-hidden="true"
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5">
+            <Tv className="text-ink size-4 shrink-0" aria-hidden="true" />
+            <h2
+              id="live-tv-heading"
+              className="text-ink text-sm font-bold tracking-tight sm:text-[15px]"
             >
-              <Radio className="size-4" />
-            </span>
-            <div>
-              <h2
-                id="live-tv-heading"
-                className="font-display text-ink text-xl font-semibold tracking-tight sm:text-2xl lg:text-[1.75rem]"
-              >
-                Live TV
-              </h2>
-              <p className="text-slate text-xs sm:text-[13px]">
-                24/7 Live Broadcast Channels & Networks
-              </p>
-            </div>
+              Live TV
+            </h2>
           </div>
 
-          <p className="border-hairline bg-linen text-ink/80 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/70" />
-              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+          <p className="text-slate inline-flex items-center gap-1.5 text-[11px] font-medium">
+            <span className="relative flex size-1.5">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/75" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
             </span>
             {channels.length} Channels On Air
           </p>
         </div>
 
-        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-3.5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-7">
+        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-7 lg:gap-2.5">
           {channels.map((channel) => {
-            const isEko = channel.brand === "eko";
+            const tileTone =
+              channelStyles[channel.id] ??
+              (channel.brand === "eko"
+                ? "from-[#5e2b19] to-[#4a2113] border-eko/40"
+                : "from-[#21364b] to-[#19293a] border-city/40");
+
             return (
               <button
                 key={channel.id}
                 type="button"
                 onClick={() => setSelectedChannel(channel)}
-                className="group border-hairline bg-linen hover:ambient-lift w-[46vw] max-w-[190px] shrink-0 snap-start overflow-hidden rounded-xl border text-left transition duration-200 hover:-translate-y-0.5 sm:w-auto sm:max-w-none"
+                className={cn(
+                  "group relative flex h-[50px] w-[42vw] max-w-[170px] shrink-0 snap-start items-center justify-center overflow-hidden rounded-lg border bg-gradient-to-br px-3 text-center transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:w-auto sm:max-w-none lg:h-[clamp(44px,5.8dvh,56px)]",
+                  tileTone,
+                )}
               >
-                <div className="bg-hero relative aspect-[16/10] overflow-hidden">
-                  <Image
-                    src={channel.image}
-                    alt={channel.name}
-                    fill
-                    className="object-cover opacity-90 transition duration-300 group-hover:scale-[1.04] group-hover:opacity-100"
-                    sizes="(max-width: 640px) 46vw, (max-width: 1024px) 24vw, 14vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
-                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-bold tracking-wider text-white uppercase backdrop-blur-xs">
-                    <span className="size-1.5 rounded-full bg-emerald-400" />
-                    Live
-                  </span>
-                  <span
-                    className={cn(
-                      "absolute top-2 right-2 rounded px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-white uppercase",
-                      isEko ? "bg-eko/90" : "bg-city/90",
-                    )}
-                  >
-                    {isEko ? "EKO" : "CITY"}
-                  </span>
-                </div>
-
-                <div className="space-y-0.5 px-3 py-2.5">
-                  <h3 className="text-ink truncate text-xs font-semibold sm:text-[13px]">
-                    {channel.name}
-                  </h3>
-                  <p className="text-slate truncate text-[11px]">
-                    {channel.label}
-                  </p>
-                </div>
+                <Image
+                  src={channel.image}
+                  alt=""
+                  fill
+                  aria-hidden="true"
+                  className="object-cover opacity-20 mix-blend-luminosity transition duration-300 group-hover:scale-105 group-hover:opacity-30"
+                  sizes="(max-width: 640px) 42vw, (max-width: 1024px) 24vw, 14vw"
+                />
+                <span className="relative truncate text-xs font-extrabold tracking-tight text-white uppercase xl:text-[13px]">
+                  {channel.name}
+                </span>
+                <span
+                  className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-emerald-400"
+                  aria-hidden="true"
+                />
               </button>
             );
           })}

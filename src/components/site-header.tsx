@@ -123,8 +123,8 @@ export function SiteHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[color:var(--brand-border,var(--hairline))] bg-[color:var(--brand-surface,var(--linen))]/95 text-[color:var(--brand-ink,var(--ink))] backdrop-blur-xl">
-        <div className="mx-auto flex h-14 w-full max-w-[1560px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-6 lg:px-10">
+      <header className="sticky top-0 z-40 h-14 border-b border-[color:var(--brand-border,var(--hairline))] bg-[color:var(--brand-surface,var(--linen))]/95 text-[color:var(--brand-ink,var(--ink))] backdrop-blur-xl">
+        <div className="mx-auto flex h-full w-full max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           <div className="flex items-center gap-7 xl:gap-9">
             <Link
               href="/"
@@ -144,7 +144,7 @@ export function SiteHeader({
 
             <nav
               aria-label="Primary navigation"
-              className="hidden items-center gap-5 lg:flex xl:gap-6"
+              className="hidden h-full items-center gap-5 lg:flex xl:gap-6"
             >
               {primaryLinks.map((link) => {
                 const isHash = link.href.includes("#");
@@ -159,7 +159,7 @@ export function SiteHeader({
                     key={link.label}
                     href={link.href}
                     className={cn(
-                      "relative py-5 text-[13px] whitespace-nowrap transition-colors",
+                      "relative flex h-full items-center text-[13px] whitespace-nowrap transition-colors",
                       active
                         ? "text-ink after:bg-eko font-semibold after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full"
                         : "text-slate hover:text-ink font-medium",
