@@ -30,6 +30,11 @@ export async function requirePrincipal(): Promise<{
   return { session, principal };
 }
 
+/**
+ * Staff must enrol 2FA before using admin.
+ * Enrolment itself uses requirePrincipal() only — never this helper —
+ * so the first super_admin cannot be locked out before finishing 2FA setup.
+ */
 export async function requireStaffTwoFactorEnrolled() {
   const { session, principal } = await requirePrincipal();
 

@@ -13,6 +13,7 @@ env:
   BETTER_AUTH_URL: http://localhost:3000
   NEXT_PUBLIC_APP_URL: http://localhost:3000
   EMAIL_FROM: "CI <ci@example.com>"
+  EMAIL_DELIVERY: console
   SEED_SUPER_ADMIN_EMAIL: ""
 
 jobs:

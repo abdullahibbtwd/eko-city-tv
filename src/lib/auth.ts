@@ -5,14 +5,7 @@ import { twoFactor } from "better-auth/plugins";
 import { env } from "@/lib/env";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
-
-/**
- * TODO: Switch email sending from console stubs to Resend
- * using env.RESEND_API_KEY and env.EMAIL_FROM.
- */
-async function sendEmailStub(kind: string, to: string, url: string) {
-  console.log(`\n[email stub:${kind}] to=${to}\n${url}\n`);
-}
+import { sendAuthEmail } from "@/server/email";
 
 export const auth = betterAuth({
   appName: "EKO TV / City TV",
@@ -43,15 +36,24 @@ export const auth = betterAuth({
       verify: verifyPassword,
     },
     sendResetPassword: async ({ user, url }) => {
-      // TODO: Switch to Resend
-      await sendEmailStub("password-reset", user.email, url);
+      // Fire-and-forget so timing does not reveal whether the account exists.
+      void sendAuthEmail({
+        kind: "password-reset",
+        to: user.email,
+        name: user.name,
+        url,
+      });
     },
   },
   emailVerification: {
     sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url }) => {
-      // TODO: Switch to Resend
-      await sendEmailStub("email-verification", user.email, url);
+      void sendAuthEmail({
+        kind: "email-verification",
+        to: user.email,
+        name: user.name,
+        url,
+      });
     },
   },
   session: {
@@ -62,7 +64,9 @@ export const auth = betterAuth({
     enabled: true,
     window: 60,
     max: 100,
-    storage: "memory",
+    // Memory counters reset per serverless isolate; database storage is shared.
+    storage: "database",
+    modelName: "rateLimit",
   },
   plugins: [
     twoFactor({

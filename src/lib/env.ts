@@ -13,6 +13,12 @@ export const env = createEnv({
     BETTER_AUTH_URL: z.url(),
     RESEND_API_KEY: z.string().optional(),
     EMAIL_FROM: z.string().min(1),
+    /**
+     * console — always print links to the server terminal (local default)
+     * resend — always send via Resend (requires RESEND_API_KEY)
+     * auto — Resend when RESEND_API_KEY is set, otherwise console
+     */
+    EMAIL_DELIVERY: z.enum(["console", "resend", "auto"]).default("auto"),
     SEED_SUPER_ADMIN_EMAIL: z.email().optional(),
   },
   client: {
@@ -25,9 +31,11 @@ export const env = createEnv({
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     EMAIL_FROM: process.env.EMAIL_FROM,
+    EMAIL_DELIVERY: process.env.EMAIL_DELIVERY,
     SEED_SUPER_ADMIN_EMAIL: process.env.SEED_SUPER_ADMIN_EMAIL,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
   },
+
   emptyStringAsUndefined: true,
   skipValidation,
 });

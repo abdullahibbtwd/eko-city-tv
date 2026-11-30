@@ -173,6 +173,17 @@ model UserRole {
   @@index([brandId])
 }
 
+// --- Better Auth rate limiting (serverless-safe) ---
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
 // --- Audit ---
 
 model AuditLog {
