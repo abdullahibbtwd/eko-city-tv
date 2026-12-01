@@ -82,14 +82,14 @@ export function TrendingRail({
     <section
       id="trending"
       aria-labelledby="trending-heading"
-      className="scroll-mt-16 space-y-2"
+      className="scroll-mt-16 space-y-[clamp(0.25rem,0.75dvh,0.6rem)]"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <TrendingUp className="text-eko size-4 shrink-0" aria-hidden="true" />
           <h2
             id="trending-heading"
-            className="text-ink text-sm font-bold tracking-tight sm:text-[15px]"
+            className="text-ink text-[clamp(0.8125rem,1.5dvh,1rem)] font-bold tracking-tight"
           >
             {title}
           </h2>
@@ -118,73 +118,60 @@ export function TrendingRail({
         </div>
       </div>
 
-      <div className="relative flex items-center">
-        <div
-          ref={railRef}
-          onScroll={syncScrollButtons}
-          className="no-scrollbar -mx-4 flex w-full snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 lg:gap-3.5"
-        >
-          {list.map((item) => {
-            const meta = cardMeta(item);
-            return (
-              <Link
-                key={item.id}
-                href={trendingWatchHref(item)}
-                className="group border-hairline bg-hero relative h-[108px] w-[64vw] max-w-[240px] shrink-0 snap-start overflow-hidden rounded-lg border text-left transition duration-300 sm:w-[calc((100%-2*0.75rem)/3)] sm:max-w-none lg:h-[clamp(96px,12dvh,112px)] lg:w-[calc((100%-4*0.875rem)/5)]"
-              >
-                <Image
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  className="object-cover object-[center_22%] saturate-[0.95] transition duration-500 group-hover:scale-[1.05] group-hover:saturate-100"
-                  sizes="(max-width: 640px) 64vw, (max-width: 1024px) 32vw, 20vw"
-                />
-                <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,18,20,0.92)_0%,rgba(18,18,20,0.58)_52%,rgba(18,18,20,0.12)_100%)] transition duration-300 group-hover:bg-[linear-gradient(180deg,rgba(18,18,20,0.35)_0%,rgba(18,18,20,0.82)_55%,rgba(18,18,20,0.95)_100%)]" />
+      <div
+        ref={railRef}
+        onScroll={syncScrollButtons}
+        className="no-scrollbar -mx-[clamp(1rem,3vw,2.5rem)] flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-[clamp(1rem,3vw,2.5rem)] sm:mx-0 sm:gap-3 sm:px-0 lg:gap-3.5"
+      >
+        {list.map((item) => {
+          const meta = cardMeta(item);
+          return (
+            <Link
+              key={item.id}
+              href={trendingWatchHref(item)}
+              className="group border-hairline bg-hero relative h-[clamp(60px,9.5dvh,118px)] w-[48vw] max-w-[195px] shrink-0 snap-start overflow-hidden rounded-lg border text-left transition duration-300 sm:w-[calc((100%-2*0.75rem)/3)] sm:max-w-none lg:w-[calc((100%-3*0.875rem)/4)] xl:w-[calc((100%-4*0.875rem)/5)]"
+            >
+              <Image
+                src={item.image}
+                alt={item.title}
+                fill
+                className="can-hover:group-hover:scale-[1.05] can-hover:group-hover:saturate-100 object-cover object-[center_22%] saturate-[0.95] transition duration-500"
+                sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, (max-width: 1280px) 24vw, 20vw"
+              />
+              <div className="can-hover:group-hover:bg-[linear-gradient(180deg,rgba(18,18,20,0.35)_0%,rgba(18,18,20,0.82)_55%,rgba(18,18,20,0.95)_100%)] absolute inset-0 bg-[linear-gradient(90deg,rgba(18,18,20,0.92)_0%,rgba(18,18,20,0.58)_52%,rgba(18,18,20,0.12)_100%)] transition duration-300" />
 
-                {/* Default face — fades out on hover, size stays fixed */}
-                <div className="relative flex h-full flex-col justify-center px-3 transition duration-300 group-hover:opacity-0">
-                  <h3 className="max-w-[70%] text-[13px] leading-[1.08] font-extrabold tracking-tight text-white uppercase sm:text-sm">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-[9px] font-semibold tracking-[0.08em] text-white/65 uppercase">
-                    {item.genre} · {item.resolution}
-                  </p>
+              {/* Default face — fades only on fine-pointer hover */}
+              <div className="can-hover:group-hover:opacity-0 relative flex h-full flex-col justify-center px-3 transition duration-300">
+                <h3 className="max-w-[75%] text-[clamp(0.72rem,1.4dvh,0.975rem)] leading-[1.08] font-extrabold tracking-tight text-white uppercase">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-[clamp(0.5625rem,1dvh,0.6875rem)] font-semibold tracking-[0.08em] text-white/65 uppercase">
+                  {item.genre} · {item.resolution}
+                </p>
+              </div>
+
+              {/* Hover details — absolute overlay so layout never collapses */}
+              <div className="can-hover:group-hover:opacity-100 pointer-events-none absolute inset-0 flex flex-col justify-end gap-1 p-[clamp(0.5rem,1.05dvh,0.75rem)] opacity-0 transition duration-300">
+                <p className="line-clamp-1 text-[clamp(0.65rem,1.15dvh,0.75rem)] leading-snug text-white/90 xl:line-clamp-2">
+                  {meta.blurb}
+                </p>
+                <div className="flex items-center gap-3 text-[10px] font-semibold text-white/75">
+                  <span className="inline-flex items-center gap-1">
+                    <Heart className="size-3 fill-current text-[#f0a090]" />
+                    {meta.likes}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Eye className="size-3" />
+                    {meta.views}
+                  </span>
+                  <span className="ml-auto inline-flex size-6 items-center justify-center rounded-full bg-white/95 text-[#141413]">
+                    <Play className="ml-px size-2.5 fill-current" />
+                  </span>
                 </div>
-
-                {/* Hover details — absolute overlay so layout never collapses */}
-                <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-1.5 p-3 opacity-0 transition duration-300 group-hover:opacity-100">
-                  <p className="line-clamp-2 text-[11px] leading-snug text-white/90">
-                    {meta.blurb}
-                  </p>
-                  <div className="flex items-center gap-3 text-[10px] font-semibold text-white/75">
-                    <span className="inline-flex items-center gap-1">
-                      <Heart className="size-3 fill-current text-[#f0a090]" />
-                      {meta.likes}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Eye className="size-3" />
-                      {meta.views}
-                    </span>
-                    <span className="ml-auto inline-flex size-6 items-center justify-center rounded-full bg-white/95 text-[#141413]">
-                      <Play className="ml-px size-2.5 fill-current" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-
-        {canScrollRight && (
-          <button
-            type="button"
-            onClick={() => scrollByDirection("next")}
-            aria-label="More trending titles"
-            className="text-ink/70 hover:text-ink hidden pl-1.5 transition lg:inline-flex"
-          >
-            <ChevronRight className="size-4" />
-          </button>
-        )}
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

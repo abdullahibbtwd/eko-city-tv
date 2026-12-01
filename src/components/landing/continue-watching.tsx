@@ -34,12 +34,12 @@ export function ContinueWatching({
     <section
       id="continue-watching"
       aria-labelledby="continue-watching-heading"
-      className="scroll-mt-16 space-y-2"
+      className="scroll-mt-16 space-y-[clamp(0.25rem,0.75dvh,0.6rem)]"
     >
       <div className="flex items-center justify-between gap-3">
         <h2
           id="continue-watching-heading"
-          className="text-ink text-sm font-bold tracking-tight sm:text-[15px]"
+          className="text-ink text-[clamp(0.8125rem,1.5dvh,1rem)] font-bold tracking-tight"
         >
           Continue Watching
         </h2>
@@ -47,7 +47,7 @@ export function ContinueWatching({
         <Link
           href="/library"
           className={cn(
-            "text-slate inline-flex items-center gap-1 text-[11px] font-medium transition sm:text-xs",
+            "text-slate inline-flex items-center gap-1 text-[clamp(0.6875rem,1.2dvh,0.8125rem)] font-medium transition",
             brand === "city" ? "hover:text-city" : "hover:text-eko",
           )}
         >
@@ -56,7 +56,7 @@ export function ContinueWatching({
         </Link>
       </div>
 
-      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-3.5">
+      <div className="no-scrollbar -mx-[clamp(1rem,3vw,2.5rem)] flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-[clamp(1rem,3vw,2.5rem)] sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:px-0 lg:gap-3.5">
         {list.map((item) => {
           const isEko = item.brand === "eko";
           const watch = getWatchTitle(item.id);
@@ -70,40 +70,40 @@ export function ContinueWatching({
             <Link
               key={item.id}
               href={continueHref(item)}
-              className="group border-hairline bg-hero relative h-[96px] w-[72vw] max-w-[280px] shrink-0 snap-start overflow-hidden rounded-lg border transition duration-300 sm:w-auto sm:max-w-none lg:h-[clamp(84px,10.5dvh,100px)]"
+              className="group border-hairline bg-hero relative h-[clamp(62px,10.2dvh,144px)] w-[58vw] max-w-[225px] shrink-0 snap-start overflow-hidden rounded-lg border transition duration-300 sm:w-auto sm:max-w-none"
             >
               <Image
                 src={item.image}
                 alt={item.title}
                 fill
-                className="object-cover object-[center_25%] saturate-[0.95] transition duration-500 group-hover:scale-[1.05] group-hover:saturate-100"
-                sizes="(max-width: 640px) 72vw, (max-width: 1024px) 48vw, 24vw"
+                className="can-hover:group-hover:scale-[1.05] can-hover:group-hover:saturate-100 object-cover object-[center_25%] saturate-[0.95] transition duration-500"
+                sizes="(max-width: 640px) 58vw, 24vw"
               />
-              <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,18,20,0.9)_0%,rgba(18,18,20,0.52)_52%,rgba(18,18,20,0.16)_100%)] transition duration-300 group-hover:bg-[linear-gradient(180deg,rgba(18,18,20,0.3)_0%,rgba(18,18,20,0.78)_50%,rgba(18,18,20,0.94)_100%)]" />
+              <div className="can-hover:group-hover:bg-[linear-gradient(180deg,rgba(18,18,20,0.3)_0%,rgba(18,18,20,0.78)_50%,rgba(18,18,20,0.94)_100%)] absolute inset-0 bg-[linear-gradient(90deg,rgba(18,18,20,0.9)_0%,rgba(18,18,20,0.52)_52%,rgba(18,18,20,0.16)_100%)] transition duration-300" />
 
-              <div className="relative flex h-full items-center justify-between gap-2 px-3.5 pb-2 transition duration-300 group-hover:opacity-0">
-                <div className="max-w-[68%] min-w-0 space-y-0.5">
-                  <h3 className="truncate text-[13px] font-bold tracking-tight text-white sm:text-sm">
+              <div className="can-hover:group-hover:opacity-0 relative flex h-full items-center justify-between gap-2 px-3 pb-1.5 transition duration-300 sm:px-3.5 sm:pb-2">
+                <div className="max-w-[70%] min-w-0 space-y-0.5">
+                  <h3 className="truncate text-[clamp(0.75rem,1.45dvh,0.95rem)] font-bold tracking-tight text-white">
                     {item.title}
                   </h3>
-                  <p className="truncate text-[10px] font-medium text-white/70">
+                  <p className="truncate text-[clamp(0.625rem,1.15dvh,0.75rem)] font-medium text-white/70">
                     {item.seasonEpisode} · {item.remaining}
                   </p>
                 </div>
 
                 <span
-                  className="mt-auto mb-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-white/60 bg-black/50 text-white backdrop-blur-xs"
+                  className="mt-auto mb-1 inline-flex size-[clamp(1.375rem,2.7dvh,2.125rem)] shrink-0 items-center justify-center rounded-full border border-white/60 bg-black/50 text-white backdrop-blur-xs"
                   aria-hidden="true"
                 >
-                  <Play className="ml-0.5 size-3 fill-current" />
+                  <Play className="ml-0.5 size-2.5 fill-current sm:size-3" />
                 </span>
               </div>
 
-              <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-1 px-3.5 pt-3 pb-3.5 opacity-0 transition duration-300 group-hover:opacity-100">
-                <h3 className="truncate text-[13px] font-bold text-white">
+              <div className="can-hover:group-hover:opacity-100 pointer-events-none absolute inset-0 flex flex-col justify-end gap-1 px-3.5 pt-3 pb-3.5 opacity-0 transition duration-300">
+                <h3 className="truncate text-[clamp(0.75rem,1.45dvh,0.95rem)] font-bold text-white">
                   {item.title}
                 </h3>
-                <p className="line-clamp-2 text-[10px] leading-snug text-white/80">
+                <p className="line-clamp-2 text-[clamp(0.625rem,1.15dvh,0.75rem)] leading-snug text-white/80">
                   {blurb}
                 </p>
                 <div className="flex items-center gap-2.5 text-[10px] font-semibold text-white/70">

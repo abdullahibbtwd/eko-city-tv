@@ -48,20 +48,20 @@ export function LiveTv({
       <section
         id="live-tv"
         aria-labelledby="live-tv-heading"
-        className="scroll-mt-16 space-y-2"
+        className="scroll-mt-16 space-y-[clamp(0.25rem,0.75dvh,0.6rem)]"
       >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5">
             <Tv className="text-ink size-4 shrink-0" aria-hidden="true" />
             <h2
               id="live-tv-heading"
-              className="text-ink text-sm font-bold tracking-tight sm:text-[15px]"
+              className="text-ink text-[clamp(0.8125rem,1.5dvh,1rem)] font-bold tracking-tight"
             >
               Live TV
             </h2>
           </div>
 
-          <p className="text-slate inline-flex items-center gap-1.5 text-[11px] font-medium">
+          <p className="text-slate inline-flex items-center gap-1.5 text-[clamp(0.6875rem,1.2dvh,0.8125rem)] font-medium">
             <span className="relative flex size-1.5">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/75" />
               <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
@@ -70,7 +70,7 @@ export function LiveTv({
           </p>
         </div>
 
-        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-7 lg:gap-2.5">
+        <div className="no-scrollbar -mx-[clamp(1rem,3vw,2.5rem)] flex snap-x snap-mandatory gap-2 overflow-x-auto px-[clamp(1rem,3vw,2.5rem)] sm:mx-0 sm:gap-2.5 sm:px-0 lg:grid lg:grid-cols-7 lg:overflow-visible">
           {channels.map((channel) => {
             const tileTone =
               channelStyles[channel.id] ??
@@ -84,7 +84,7 @@ export function LiveTv({
                 type="button"
                 onClick={() => setSelectedChannel(channel)}
                 className={cn(
-                  "group relative flex h-[50px] w-[42vw] max-w-[170px] shrink-0 snap-start items-center justify-center overflow-hidden rounded-lg border bg-gradient-to-br px-3 text-center transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:w-auto sm:max-w-none lg:h-[clamp(44px,5.8dvh,56px)]",
+                  "group can-hover:hover:-translate-y-0.5 can-hover:hover:shadow-md relative flex h-[clamp(36px,5.4dvh,76px)] w-[34vw] max-w-[140px] shrink-0 snap-start items-center justify-center overflow-hidden rounded-lg border bg-gradient-to-br px-2.5 text-center transition duration-200 sm:w-[22vw] sm:max-w-[160px] lg:w-auto lg:max-w-none xl:px-3",
                   tileTone,
                 )}
               >
@@ -93,10 +93,10 @@ export function LiveTv({
                   alt=""
                   fill
                   aria-hidden="true"
-                  className="object-cover opacity-20 mix-blend-luminosity transition duration-300 group-hover:scale-105 group-hover:opacity-30"
-                  sizes="(max-width: 640px) 42vw, (max-width: 1024px) 24vw, 14vw"
+                  className="can-hover:group-hover:scale-105 can-hover:group-hover:opacity-30 object-cover opacity-20 mix-blend-luminosity transition duration-300"
+                  sizes="(max-width: 640px) 34vw, (max-width: 1024px) 22vw, 14vw"
                 />
-                <span className="relative truncate text-xs font-extrabold tracking-tight text-white uppercase xl:text-[13px]">
+                <span className="relative truncate text-[clamp(0.65rem,1.25dvh,0.875rem)] font-extrabold tracking-tight text-white uppercase">
                   {channel.name}
                 </span>
                 <span

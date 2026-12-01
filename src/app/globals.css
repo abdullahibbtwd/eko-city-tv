@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
 
 @theme inline {
   --color-background: var(--background);
@@ -192,11 +194,41 @@
   }
 }
 
+@media (max-height: 720px) {
+  .landing-hero-desc {
+    -webkit-line-clamp: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
   .animate-rise-delay-1,
   .animate-rise-delay-2,
   .animate-kenburns {
     animation: none !important;
+  }
+}
+
+/* Single-viewport landing layout across mobile, tablet, laptop, and desktop screens.
+   Ultra-short landscape phones or tiny split windows (<560px tall) keep natural scroll. */
+@media (min-height: 560px) {
+  .home-fit-screen {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .home-fit-screen .landing-hero {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    min-height: 0;
+    height: auto;
+    max-height: none;
+  }
+
+  .home-fit-screen .landing-hero-inner {
+    flex: 1 1 auto;
+    min-height: 0;
   }
 }

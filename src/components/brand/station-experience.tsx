@@ -183,7 +183,7 @@ export function StationExperience({
 
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(18,18,20,0.22)_0%,rgba(18,18,20,0.48)_50%,rgba(18,18,20,0.92)_100%)] sm:bg-[linear-gradient(90deg,rgba(18,18,20,0.92)_0%,rgba(18,18,20,0.7)_40%,rgba(18,18,20,0.2)_72%,rgba(18,18,20,0.34)_100%)]" />
 
-          <div className="relative mx-auto flex min-h-[340px] w-full max-w-[1560px] flex-col justify-end px-4 pt-12 pb-6 sm:min-h-[380px] sm:px-6 sm:pb-8 lg:h-[46dvh] lg:max-h-[460px] lg:min-h-[330px] lg:justify-center lg:px-10 lg:py-5">
+          <div className="relative mx-auto flex min-h-[340px] w-full max-w-[1560px] flex-col justify-end px-[clamp(1rem,3vw,2.5rem)] pt-12 pb-6 sm:min-h-[380px] sm:pb-8 lg:h-[clamp(330px,46dvh,460px)] lg:min-h-[330px] lg:justify-center lg:py-5">
             <div key={flagship.id} className="max-w-lg space-y-2.5">
               <div className="flex items-center gap-2">
                 <span
@@ -195,7 +195,7 @@ export function StationExperience({
                 </p>
               </div>
 
-              <h1 className="font-display text-4xl leading-[0.94] font-bold tracking-[-0.02em] text-white sm:text-5xl lg:text-6xl">
+              <h1 className="font-display text-[clamp(2.25rem,1rem+3.5vw,3.75rem)] leading-[0.94] font-bold tracking-[-0.02em] text-white">
                 {flagship.title}
               </h1>
 
@@ -281,7 +281,7 @@ export function StationExperience({
       )}
 
       {/* 2. Straight to Station Videos & Live Streams */}
-      <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-6 px-4 py-5 sm:px-6 lg:gap-7 lg:px-10 lg:py-6">
+      <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-6 px-[clamp(1rem,3vw,2.5rem)] py-5 lg:gap-7 lg:py-6">
         {/* Continue Watching */}
         {continueItems.length > 0 && (
           <section
@@ -296,19 +296,19 @@ export function StationExperience({
               Continue Watching
             </h2>
 
-            <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-3.5">
+            <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-3.5 xl:grid-cols-4">
               {continueItems.map((item) => (
                 <Link
                   key={item.id}
                   href={stationContinueHref(brand.slug, item)}
-                  className="group bg-hero relative h-[88px] w-[72vw] max-w-[280px] shrink-0 snap-start overflow-hidden rounded-lg border border-[var(--brand-border)] text-left transition duration-300 sm:w-auto sm:max-w-none lg:h-[92px]"
+                  className="group bg-hero relative aspect-[2.15/1] w-[72vw] max-w-[280px] shrink-0 snap-start overflow-hidden rounded-lg border border-[var(--brand-border)] text-left transition duration-300 sm:w-auto sm:max-w-none"
                 >
                   <Image
                     src={item.image}
                     alt={item.title}
                     fill
-                    className="object-cover object-[center_25%] transition duration-500 group-hover:scale-[1.04]"
-                    sizes="(max-width: 640px) 72vw, (max-width: 1024px) 48vw, 24vw"
+                    className="can-hover:group-hover:scale-[1.04] object-cover object-[center_25%] transition duration-500"
+                    sizes="(max-width: 640px) 72vw, (max-width: 1024px) 48vw, (max-width: 1280px) 32vw, 24vw"
                   />
                   <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,18,20,0.9)_0%,rgba(18,18,20,0.52)_52%,rgba(18,18,20,0.16)_100%)]" />
 
@@ -323,7 +323,7 @@ export function StationExperience({
                     </div>
 
                     <span
-                      className="group-hover:text-ink mt-auto mb-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-white/60 bg-black/50 text-white backdrop-blur-xs transition duration-300 group-hover:scale-110 group-hover:bg-white"
+                      className="can-hover:group-hover:text-ink can-hover:group-hover:scale-110 can-hover:group-hover:bg-white mt-auto mb-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-white/60 bg-black/50 text-white backdrop-blur-xs transition duration-300"
                       aria-hidden="true"
                     >
                       <Play className="ml-0.5 size-3 fill-current" />
@@ -406,7 +406,7 @@ export function StationExperience({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredCatalogue.map((item) => {
                 const watch = getWatchTitle(item.id);
                 const likes = watch?.likesLabel ?? "—";
@@ -436,7 +436,7 @@ export function StationExperience({
                     </span>
 
                     {/* Default face */}
-                    <div className="absolute right-3 bottom-2.5 left-3 flex items-end justify-between gap-2 transition duration-300 group-hover:opacity-0">
+                    <div className="can-hover:group-hover:opacity-0 absolute right-3 bottom-2.5 left-3 flex items-end justify-between gap-2 transition duration-300">
                       <div className="min-w-0">
                         <h3 className="truncate text-sm font-extrabold tracking-tight text-white uppercase">
                           {item.title}
@@ -450,8 +450,8 @@ export function StationExperience({
                       </span>
                     </div>
 
-                    {/* Hover details — fixed box, no layout shift */}
-                    <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-2 p-3.5 opacity-0 transition duration-300 group-hover:opacity-100">
+                    {/* Hover details — fine-pointer only; touch keeps default face */}
+                    <div className="can-hover:group-hover:opacity-100 pointer-events-none absolute inset-0 flex flex-col justify-end gap-2 p-3.5 opacity-0 transition duration-300">
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="line-clamp-1 text-sm font-extrabold tracking-tight text-white uppercase">
                           {item.title}

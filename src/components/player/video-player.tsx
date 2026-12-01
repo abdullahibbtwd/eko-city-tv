@@ -284,8 +284,8 @@ export function VideoPlayer({
         isFullscreen
           ? "h-full w-full"
           : isPortrait
-            ? "mx-auto aspect-[9/16] h-full max-h-[min(78vh,820px)] w-auto max-w-full"
-            : "aspect-video h-auto max-h-[min(78vh,820px)] w-full",
+            ? "aspect-[9/16] h-full w-full"
+            : "aspect-video h-full w-full",
       )}
       onMouseMove={revealControls}
       onPointerDown={revealControls}

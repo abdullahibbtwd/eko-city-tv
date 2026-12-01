@@ -6,11 +6,11 @@ import { TrendingRail } from "@/components/landing/trending";
 
 export default function HomePage() {
   return (
-    <main className="bg-canvas flex flex-1 flex-col overflow-x-clip lg:h-dvh lg:overflow-hidden">
+    <main className="home-fit-screen bg-canvas flex min-h-dvh flex-1 flex-col overflow-x-clip">
       <LandingHero />
       <CategoryNav />
 
-      <div className="mx-auto flex w-full max-w-[1560px] shrink-0 flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-6 lg:gap-2.5 lg:px-10 lg:py-3 xl:gap-3 xl:py-3.5">
+      <div className="mx-auto flex w-full max-w-[1560px] shrink-0 flex-col gap-[clamp(0.45rem,1.25dvh,1.15rem)] px-[clamp(1rem,3vw,2.5rem)] py-[clamp(0.45rem,1.4dvh,1.25rem)]">
         <ContinueWatching />
         <TrendingRail />
         <LiveTv />

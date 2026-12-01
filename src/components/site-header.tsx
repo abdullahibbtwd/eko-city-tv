@@ -44,15 +44,22 @@ import {
 import { cn } from "@/lib/utils";
 
 const primaryLinks = [
-  { href: "/", label: "Home", matchExact: true },
-  { href: "/eko", label: "EKO TV" },
-  { href: "/city", label: "City TV" },
-  { href: "/#trending", label: "Originals" },
-  { href: "/#continue-watching", label: "Movies & Series" },
-  { href: "/#trending", label: "Documentaries" },
-  { href: "/#live-tv", label: "Explore" },
-  { href: "/library", label: "My Library" },
+  { href: "/", label: "Home", matchExact: true, tier: "core" as const },
+  { href: "/eko", label: "EKO TV", tier: "core" as const },
+  { href: "/city", label: "City TV", tier: "core" as const },
+  { href: "/#trending", label: "Originals", tier: "more" as const },
+  {
+    href: "/#continue-watching",
+    label: "Movies & Series",
+    tier: "more" as const,
+  },
+  { href: "/#trending", label: "Documentaries", tier: "more" as const },
+  { href: "/#live-tv", label: "Explore", tier: "more" as const },
+  { href: "/library", label: "My Library", tier: "core" as const },
 ];
+
+const coreLinks = primaryLinks.filter((link) => link.tier === "core");
+const moreLinks = primaryLinks.filter((link) => link.tier === "more");
 
 export function SiteHeader({
   user,
@@ -132,8 +139,8 @@ export function SiteHeader({
             : "sticky top-0 border-b border-[color:var(--brand-border,var(--hairline))] bg-[color:var(--brand-surface,var(--linen))]/95 text-[color:var(--brand-ink,var(--ink))] backdrop-blur-xl",
         )}
       >
-        <div className="mx-auto flex h-full w-full max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-          <div className="flex h-full items-center gap-7 xl:gap-9">
+        <div className="mx-auto flex h-full w-full max-w-[1560px] items-center justify-between gap-4 px-[clamp(1rem,3vw,2.5rem)]">
+          <div className="flex h-full items-center gap-5 xl:gap-9">
             <Link
               href="/"
               className="group flex shrink-0 items-center gap-2 focus-visible:outline-none"
@@ -159,9 +166,9 @@ export function SiteHeader({
 
             <nav
               aria-label="Primary navigation"
-              className="hidden h-full items-center gap-5 lg:flex xl:gap-6"
+              className="hidden h-full items-center gap-4 lg:flex xl:gap-6"
             >
-              {primaryLinks.map((link) => {
+              {coreLinks.map((link) => {
                 const isHash = link.href.includes("#");
                 const active = !isHash
                   ? link.matchExact
@@ -188,6 +195,60 @@ export function SiteHeader({
                   </Link>
                 );
               })}
+
+              {/* Secondary links: Explore menu at lg, full row at xl */}
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <button
+                      type="button"
+                      className={cn(
+                        "relative flex h-full items-center gap-1 text-[13px] whitespace-nowrap transition-colors xl:hidden",
+                        isLanding
+                          ? "font-medium text-white/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] hover:text-white"
+                          : "text-slate hover:text-ink font-medium",
+                      )}
+                    />
+                  }
+                >
+                  More
+                  <ChevronDown className="size-3.5 opacity-80" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  sideOffset={4}
+                  className="border-hairline bg-linen w-48 rounded-xl border p-1.5 shadow-lg"
+                >
+                  {moreLinks.map((link) => (
+                    <DropdownMenuItem
+                      key={link.label}
+                      className="cursor-pointer rounded-lg p-0 text-xs font-medium"
+                    >
+                      <Link
+                        href={link.href}
+                        className="block w-full px-2.5 py-2"
+                      >
+                        {link.label}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              {moreLinks.map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className={cn(
+                    "relative hidden h-full items-center text-[13px] whitespace-nowrap transition-colors xl:flex",
+                    isLanding
+                      ? "font-medium text-white/85 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] hover:text-white"
+                      : "text-slate hover:text-ink font-medium",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ))}
             </nav>
           </div>
 

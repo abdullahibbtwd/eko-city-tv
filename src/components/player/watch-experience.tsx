@@ -83,7 +83,7 @@ export function WatchExperience({
   }
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-4rem)] flex-1 flex-col bg-[var(--brand-canvas)] text-[var(--brand-ink)]">
+    <div className="relative flex flex-1 flex-col bg-[var(--brand-canvas)] text-[var(--brand-ink)] lg:h-[calc(100dvh-3.5625rem)] lg:overflow-hidden">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -96,9 +96,9 @@ export function WatchExperience({
         }}
       />
 
-      <div className="relative mx-auto grid w-full max-w-[1400px] flex-1 gap-0 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.85fr)]">
-        <section className="relative flex min-h-[56vh] flex-col justify-center px-3 py-4 sm:px-5 lg:min-h-[calc(100dvh-4rem)] lg:px-8 lg:py-6">
-          <nav className="absolute top-4 right-3 left-3 z-10 flex items-center gap-2 sm:left-5 lg:right-8 lg:left-8">
+      <div className="relative mx-auto grid w-full max-w-[1440px] flex-1 gap-0 lg:min-h-0 lg:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.85fr)] lg:grid-rows-[minmax(0,1fr)]">
+        <section className="relative flex flex-col justify-start px-3 pt-3 pb-4 sm:px-5 sm:pt-4 lg:h-full lg:min-h-0 lg:px-7 lg:py-5 xl:px-8">
+          <nav className="mb-3 flex shrink-0 items-center gap-2 lg:mb-4">
             <Link
               href={`/${brand.slug}`}
               className={cn(
@@ -132,17 +132,13 @@ export function WatchExperience({
             </p>
           </nav>
 
-          <div
-            className={cn(
-              "flex w-full items-center justify-center pt-12",
-              title.orientation === "portrait"
-                ? "min-h-[62vh] lg:min-h-[72vh]"
-                : "min-h-[42vh] lg:min-h-[58vh]",
-            )}
-          >
+          <div className="flex w-full items-start justify-center lg:[container-type:size] lg:min-h-0 lg:flex-1">
             <div
               className={cn(
                 "overflow-hidden rounded-2xl border shadow-[0_30px_80px_-40px_rgba(0,0,0,0.55)]",
+                title.orientation === "portrait"
+                  ? "aspect-[9/16] w-[min(100%,380px)] lg:w-[min(100cqw,calc(100cqh*9/16),26.25rem)]"
+                  : "aspect-video w-full max-w-5xl lg:w-[min(100cqw,calc(100cqh*16/9),64rem)]",
                 isDark
                   ? "border-white/10 bg-black"
                   : "border-[var(--brand-border)] bg-[#0c0c0c]",
@@ -178,7 +174,7 @@ export function WatchExperience({
           </div>
         </section>
 
-        <aside className="relative flex flex-col border-t border-[var(--brand-border)] bg-[color-mix(in_oklab,var(--brand-card)_88%,transparent)] px-4 py-5 backdrop-blur-md sm:px-6 lg:border-t-0 lg:border-l lg:py-7">
+        <aside className="relative flex flex-col border-t border-[var(--brand-border)] bg-[color-mix(in_oklab,var(--brand-card)_88%,transparent)] px-4 py-5 backdrop-blur-md sm:px-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:py-6">
           <div className="mb-5 space-y-3">
             <p className="font-mono text-[10px] tracking-[0.16em] text-[var(--brand-muted)] uppercase">
               {brand.wordmark} · {title.category} ·{" "}
@@ -343,7 +339,7 @@ function LockedStage({
   onUnlock: () => void;
 }) {
   return (
-    <div className="relative aspect-[9/16] h-full max-h-[min(78vh,820px)] w-auto max-w-full overflow-hidden bg-black sm:aspect-video sm:w-full">
+    <div className="relative size-full overflow-hidden bg-black">
       <Image
         src={poster}
         alt=""

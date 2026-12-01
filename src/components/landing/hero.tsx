@@ -82,7 +82,7 @@ export function LandingHero({
         onMouseLeave={() => setPaused(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="bg-hero relative isolate overflow-hidden text-white lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
+        className="landing-hero bg-hero relative isolate overflow-hidden text-white"
       >
         {/* Background Slides */}
         {safeSlides.map((slide, index) => {
@@ -115,10 +115,10 @@ export function LandingHero({
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(18,18,20,0.72)_0%,rgba(18,18,20,0.34)_35%,rgba(18,18,20,0.94)_100%)] sm:bg-[linear-gradient(90deg,rgba(18,18,20,0.92)_0%,rgba(18,18,20,0.72)_38%,rgba(18,18,20,0.22)_68%,rgba(18,18,20,0.34)_100%)]" />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(18,18,20,0.72)_0%,rgba(18,18,20,0.18)_24%,rgba(18,18,20,0.02)_52%,rgba(18,18,20,0.85)_100%)]" />
 
-        <div className="relative mx-auto flex min-h-[440px] w-full max-w-[1560px] flex-col justify-end px-4 pt-20 pb-6 sm:min-h-[490px] sm:px-6 sm:pt-24 sm:pb-8 lg:min-h-0 lg:flex-1 lg:justify-center lg:px-10 lg:pt-16 lg:pb-5">
+        <div className="landing-hero-inner relative mx-auto flex min-h-[300px] w-full max-w-[1560px] flex-col justify-end px-[clamp(1rem,3vw,2.5rem)] pt-[clamp(3.625rem,7dvh,5.25rem)] pb-[clamp(0.65rem,1.8dvh,1.75rem)] lg:justify-center">
           <div
             key={current.id}
-            className="max-w-lg space-y-2.5 sm:space-y-3 lg:space-y-2 xl:space-y-2.5"
+            className="max-w-lg space-y-[clamp(0.25rem,0.9dvh,0.75rem)] lg:max-w-xl"
           >
             <div className="animate-rise flex items-center gap-2">
               <span
@@ -133,23 +133,23 @@ export function LandingHero({
               </p>
             </div>
 
-            <h1 className="animate-rise-delay-1 font-display text-5xl leading-[0.92] font-bold tracking-[-0.02em] text-white sm:text-6xl lg:text-[3.5rem] xl:text-[4.5rem]">
+            <h1 className="animate-rise-delay-1 font-display text-[clamp(2rem,5.1dvh,4.5rem)] leading-[0.94] font-bold tracking-[-0.02em] text-white">
               {current.title}
             </h1>
 
-            <p className="animate-rise-delay-2 text-sm font-semibold tracking-tight text-white sm:text-base xl:text-lg">
+            <p className="animate-rise-delay-2 text-[clamp(0.8125rem,1.6dvh,1.125rem)] font-semibold tracking-tight text-white">
               {current.tagline}
             </p>
 
-            <p className="animate-rise-delay-2 line-clamp-2 max-w-md text-xs leading-relaxed text-white/80 sm:text-sm">
+            <p className="animate-rise-delay-2 landing-hero-desc line-clamp-2 max-w-md text-[clamp(0.75rem,1.35dvh,0.9375rem)] leading-relaxed text-white/80">
               {current.description}
             </p>
 
-            <div className="animate-rise-delay-2 flex flex-wrap items-center gap-2 pt-1 sm:gap-2.5">
+            <div className="animate-rise-delay-2 flex flex-wrap items-center gap-2 pt-[clamp(0.15rem,0.5dvh,0.35rem)] sm:gap-2.5">
               <Link
                 href={current.href}
                 className={cn(
-                  "inline-flex min-h-[38px] items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-bold tracking-[0.06em] text-white shadow-lg transition active:scale-[0.98] sm:min-h-[40px]",
+                  "inline-flex min-h-[clamp(32px,4.3dvh,42px)] items-center justify-center gap-1.5 rounded-full px-[clamp(0.85rem,2.6vw,1.375rem)] py-[clamp(0.35rem,0.85dvh,0.6rem)] text-[clamp(0.7rem,1.25dvh,0.8125rem)] font-bold tracking-[0.06em] text-white shadow-lg transition active:scale-[0.98] sm:gap-2",
                   current.brandSlug === "eko"
                     ? "bg-eko hover:bg-[#843e25]"
                     : "bg-city hover:bg-[#294966]",
@@ -163,7 +163,7 @@ export function LandingHero({
                 type="button"
                 onClick={handleToggleList}
                 className={cn(
-                  "inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold backdrop-blur-md transition active:scale-[0.98] sm:min-h-[40px]",
+                  "inline-flex min-h-[clamp(32px,4.3dvh,42px)] items-center gap-1.5 rounded-full border px-[clamp(0.75rem,2.2vw,1.125rem)] py-[clamp(0.35rem,0.85dvh,0.6rem)] text-[clamp(0.7rem,1.25dvh,0.8125rem)] font-semibold backdrop-blur-md transition active:scale-[0.98]",
                   isSaved
                     ? "text-ink border-white/50 bg-white"
                     : "border-white/30 bg-black/45 text-white hover:bg-white/15",
@@ -180,7 +180,7 @@ export function LandingHero({
               <button
                 type="button"
                 onClick={() => setInfoOpen(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/30 bg-black/45 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/15 active:scale-[0.98] sm:min-h-[40px]"
+                className="inline-flex min-h-[clamp(32px,4.3dvh,42px)] items-center gap-1.5 rounded-full border border-white/30 bg-black/45 px-[clamp(0.75rem,2.2vw,1.125rem)] py-[clamp(0.35rem,0.85dvh,0.6rem)] text-[clamp(0.7rem,1.25dvh,0.8125rem)] font-semibold text-white backdrop-blur-md transition hover:bg-white/15 active:scale-[0.98]"
               >
                 <Info className="size-3.5" />
                 More Info
@@ -190,7 +190,7 @@ export function LandingHero({
 
           {/* Interactive Slide Dots */}
           <div
-            className="mt-4 flex items-center gap-1.5 sm:mt-5 lg:mt-3.5 xl:mt-4"
+            className="mt-[clamp(0.45rem,1.5dvh,1.25rem)] flex items-center gap-1.5"
             role="tablist"
             aria-label="Hero featured slides"
           >
