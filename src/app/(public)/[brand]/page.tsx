@@ -4,7 +4,6 @@ import { SiteFooter } from "@/components/landing/site-footer";
 import {
   getBrandContinueWatching,
   getBrandHeroSlides,
-  getBrandLiveChannels,
   getBrandTheme,
   getBrandTrending,
   isBrandSlug,
@@ -29,7 +28,6 @@ export default async function BrandHomePage({
         slides={getBrandHeroSlides(slug)}
         continueItems={getBrandContinueWatching(slug)}
         catalogue={getBrandTrending(slug)}
-        channels={getBrandLiveChannels(slug)}
       />
       <SiteFooter brand={slug} />
     </main>

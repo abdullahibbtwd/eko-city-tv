@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { Check, Info, Play, Plus, Tv } from "lucide-react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { Check, Eye, Heart, Info, Play, Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -12,14 +12,43 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { type BrandTheme } from "@/lib/brands";
+import { type BrandTheme, titleHref, watchHref } from "@/lib/brands";
 import type {
   ContinueItem,
   HeroSlide,
-  LiveChannel,
   TrendingItem,
 } from "@/lib/landing-content";
+import { getWatchTitle, resolveWatchSlug } from "@/lib/player-content";
 import { cn } from "@/lib/utils";
+
+function episodeFromContinue(item: ContinueItem) {
+  const match = item.seasonEpisode.match(/E(\d+)/i);
+  if (!match?.[1]) return undefined;
+  const value = Number.parseInt(match[1], 10);
+  return Number.isFinite(value) ? value : undefined;
+}
+
+function stationTitleHref(brandSlug: BrandTheme["slug"], itemId: string) {
+  const slug = resolveWatchSlug(itemId);
+  if (!slug) return `/${brandSlug}`;
+  const owned = getWatchTitle(slug);
+  // Brand pages only deep-link titles that belong to this station.
+  if (owned && owned.brand !== brandSlug) return `/${brandSlug}`;
+  return titleHref(brandSlug, slug);
+}
+
+function stationContinueHref(
+  brandSlug: BrandTheme["slug"],
+  item: ContinueItem,
+) {
+  const slug = resolveWatchSlug(item.id);
+  if (!slug) return `/${brandSlug}`;
+  const owned = getWatchTitle(slug);
+  if (owned && owned.brand !== brandSlug) return `/${brandSlug}`;
+  const episode = episodeFromContinue(item);
+  if (episode) return watchHref(brandSlug, slug, episode);
+  return titleHref(brandSlug, slug);
+}
 
 const filterOptions = [
   "All",
@@ -36,23 +65,16 @@ export function StationExperience({
   slides,
   continueItems,
   catalogue,
-  channels,
 }: {
   brand: BrandTheme;
   slides: HeroSlide[];
   continueItems: ContinueItem[];
   catalogue: TrendingItem[];
-  channels: LiveChannel[];
 }) {
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [activeFilter, setActiveFilter] = useState<FilterOption>("All");
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [selectedTitle, setSelectedTitle] = useState<TrendingItem | null>(null);
-  const [activeContinue, setActiveContinue] = useState<ContinueItem | null>(
-    null,
-  );
-  const [activeLive, setActiveLive] = useState<LiveChannel | null>(null);
   const [flagshipInfoOpen, setFlagshipInfoOpen] = useState(false);
 
   const boundedIndex = slides.length > 0 ? activeSlideIndex % slides.length : 0;
@@ -67,10 +89,20 @@ export function StationExperience({
     return () => window.clearInterval(timer);
   }, [paused, flagshipInfoOpen, slides.length]);
 
+  const brandCatalogue = useMemo(
+    () =>
+      catalogue.filter((item) => {
+        if (item.brand !== brand.slug) return false;
+        const watch = getWatchTitle(item.id);
+        return !watch || watch.brand === brand.slug;
+      }),
+    [catalogue, brand.slug],
+  );
+
   const filteredCatalogue = useMemo(() => {
-    if (activeFilter === "All") return catalogue;
+    if (activeFilter === "All") return brandCatalogue;
     if (activeFilter === "Originals") {
-      return catalogue.filter(
+      return brandCatalogue.filter(
         (item) =>
           item.badge.label === "ORIGINAL" ||
           item.badge.label === "CITY EXCLUSIVE" ||
@@ -78,19 +110,19 @@ export function StationExperience({
       );
     }
     if (activeFilter === "Drama") {
-      return catalogue.filter((item) =>
+      return brandCatalogue.filter((item) =>
         /drama|thriller|action|mystery|comedy/i.test(item.genre),
       );
     }
     if (activeFilter === "Documentary") {
-      return catalogue.filter((item) =>
+      return brandCatalogue.filter((item) =>
         /doc/i.test(item.genre + " " + item.categoryTag),
       );
     }
-    return catalogue.filter((item) =>
+    return brandCatalogue.filter((item) =>
       /music|night|comedy|culture/i.test(item.genre + " " + item.categoryTag),
     );
-  }, [activeFilter, catalogue]);
+  }, [activeFilter, brandCatalogue]);
 
   function toggleSaved(id: string, title: string) {
     setSavedIds((prev) => {
@@ -111,7 +143,7 @@ export function StationExperience({
     "--popover-foreground": brand.ink,
     "--muted": brand.cardAlt,
     "--muted-foreground": brand.muted,
-  } as React.CSSProperties;
+  } as CSSProperties;
 
   return (
     <div className="flex flex-1 flex-col bg-[var(--brand-canvas)] text-[var(--brand-ink)]">
@@ -172,12 +204,12 @@ export function StationExperience({
               </p>
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    toast.success(`Playing ${flagship.title}`);
-                    setFlagshipInfoOpen(true);
-                  }}
+                <Link
+                  href={
+                    resolveWatchSlug(flagship.id)
+                      ? titleHref(brand.slug, flagship.id)
+                      : flagship.href
+                  }
                   className="inline-flex min-h-[38px] items-center gap-2 rounded-full px-5 py-2 text-xs font-bold tracking-[0.06em] shadow-lg transition hover:opacity-90 active:scale-[0.98]"
                   style={{
                     backgroundColor: brand.ctaBg,
@@ -186,7 +218,7 @@ export function StationExperience({
                 >
                   <Play className="size-3.5 fill-current" />
                   Watch Now
-                </button>
+                </Link>
 
                 <button
                   type="button"
@@ -266,11 +298,10 @@ export function StationExperience({
 
             <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-3.5">
               {continueItems.map((item) => (
-                <button
+                <Link
                   key={item.id}
-                  type="button"
-                  onClick={() => setActiveContinue(item)}
-                  className="group bg-hero relative h-[88px] w-[72vw] max-w-[280px] shrink-0 snap-start overflow-hidden rounded-lg border border-[var(--brand-border)] text-left transition duration-300 hover:-translate-y-0.5 sm:w-auto sm:max-w-none lg:h-[92px]"
+                  href={stationContinueHref(brand.slug, item)}
+                  className="group bg-hero relative h-[88px] w-[72vw] max-w-[280px] shrink-0 snap-start overflow-hidden rounded-lg border border-[var(--brand-border)] text-left transition duration-300 sm:w-auto sm:max-w-none lg:h-[92px]"
                 >
                   <Image
                     src={item.image}
@@ -305,7 +336,7 @@ export function StationExperience({
                       style={{ width: `${item.progress}%` }}
                     />
                   </div>
-                </button>
+                </Link>
               ))}
             </div>
           </section>
@@ -376,118 +407,79 @@ export function StationExperience({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-              {filteredCatalogue.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSelectedTitle(item)}
-                  className="group bg-hero relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-[var(--brand-border)] text-left transition duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none"
-                >
-                  <Image
-                    src={item.image}
-                    alt={item.title}
-                    fill
-                    className="object-cover object-[center_22%] transition duration-500 group-hover:scale-[1.04]"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 48vw, 24vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/15" />
+              {filteredCatalogue.map((item) => {
+                const watch = getWatchTitle(item.id);
+                const likes = watch?.likesLabel ?? "—";
+                const views = watch?.viewsLabel ?? item.meta;
+                const blurb =
+                  item.synopsis.length > 90
+                    ? `${item.synopsis.slice(0, 90).trimEnd()}…`
+                    : item.synopsis;
 
-                  <span className="absolute top-2.5 left-2.5 rounded-full bg-black/65 px-2 py-0.5 text-[9px] font-bold tracking-[0.06em] text-white uppercase backdrop-blur-xs">
-                    {item.badge.label}
-                  </span>
-
-                  <span
-                    className="absolute inset-0 flex items-center justify-center opacity-85 transition duration-300 group-hover:scale-110 group-hover:opacity-100"
-                    aria-hidden="true"
+                return (
+                  <Link
+                    key={item.id}
+                    href={stationTitleHref(brand.slug, item.id)}
+                    className="group bg-hero relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-[var(--brand-border)] text-left transition duration-300 focus-visible:outline-none"
                   >
-                    <span className="text-ink inline-flex size-10 items-center justify-center rounded-full bg-white/95 shadow-lg">
-                      <Play className="ml-0.5 size-4 fill-current" />
-                    </span>
-                  </span>
+                    <Image
+                      src={item.image}
+                      alt={item.title}
+                      fill
+                      className="object-cover object-[center_22%] transition duration-500 group-hover:scale-[1.05]"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 48vw, 24vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/15 transition duration-300 group-hover:from-black/95 group-hover:via-black/55 group-hover:to-black/25" />
 
-                  <div className="absolute right-3 bottom-2.5 left-3 flex items-end justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-extrabold tracking-tight text-white uppercase">
-                        {item.title}
-                      </h3>
-                      <p className="truncate text-[10px] font-medium text-white/75">
-                        {item.genre} · {item.meta}
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded bg-black/65 px-1.5 py-0.5 text-[9px] font-semibold text-white/90">
-                      {item.resolution}
+                    <span className="absolute top-2.5 left-2.5 z-[1] rounded-full bg-black/65 px-2 py-0.5 text-[9px] font-bold tracking-[0.06em] text-white uppercase backdrop-blur-xs">
+                      {item.badge.label}
                     </span>
-                  </div>
-                </button>
-              ))}
+
+                    {/* Default face */}
+                    <div className="absolute right-3 bottom-2.5 left-3 flex items-end justify-between gap-2 transition duration-300 group-hover:opacity-0">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-extrabold tracking-tight text-white uppercase">
+                          {item.title}
+                        </h3>
+                        <p className="truncate text-[10px] font-medium text-white/75">
+                          {item.genre} · {item.meta}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded bg-black/65 px-1.5 py-0.5 text-[9px] font-semibold text-white/90">
+                        {item.resolution}
+                      </span>
+                    </div>
+
+                    {/* Hover details — fixed box, no layout shift */}
+                    <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-2 p-3.5 opacity-0 transition duration-300 group-hover:opacity-100">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="line-clamp-1 text-sm font-extrabold tracking-tight text-white uppercase">
+                          {item.title}
+                        </h3>
+                        <span className="text-ink inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-white/95 shadow-md">
+                          <Play className="ml-0.5 size-3.5 fill-current" />
+                        </span>
+                      </div>
+                      <p className="line-clamp-2 text-[11px] leading-snug text-white/85">
+                        {blurb}
+                      </p>
+                      <div className="flex items-center gap-3 text-[10px] font-semibold text-white/70">
+                        <span className="inline-flex items-center gap-1">
+                          <Heart className="size-3 fill-current text-[#f0a090]" />
+                          {likes}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Eye className="size-3" />
+                          {views}
+                        </span>
+                        <span className="ml-auto">{item.genre}</span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           )}
-        </section>
-
-        {/* Live Channels on this Station */}
-        <section
-          id="live-tv"
-          aria-labelledby="brand-live-heading"
-          className="scroll-mt-16 space-y-2.5"
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5">
-              <Tv
-                className="size-4 shrink-0 text-[var(--brand-ink)]"
-                aria-hidden="true"
-              />
-              <h2
-                id="brand-live-heading"
-                className="text-sm font-bold tracking-tight text-[var(--brand-ink)] sm:text-[15px]"
-              >
-                Live on {brand.name}
-              </h2>
-            </div>
-
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--brand-muted)]">
-              <span className="relative flex size-1.5">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/75" />
-                <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
-              </span>
-              {channels.length} Live
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {channels.map((ch) => (
-              <button
-                key={ch.id}
-                type="button"
-                onClick={() => setActiveLive(ch)}
-                className="group bg-hero relative flex h-16 items-center justify-between gap-3 overflow-hidden rounded-lg border border-[var(--brand-border)] px-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <Image
-                  src={ch.image}
-                  alt={ch.name}
-                  fill
-                  className="object-cover opacity-35 transition duration-300 group-hover:scale-105 group-hover:opacity-45"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 48vw, 24vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/45" />
-
-                <div className="relative min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="size-1.5 rounded-full bg-emerald-400" />
-                    <span className="text-[10px] font-bold tracking-wider text-white/75 uppercase">
-                      Live
-                    </span>
-                  </div>
-                  <p className="truncate text-xs font-extrabold tracking-tight text-white uppercase sm:text-sm">
-                    {ch.name}
-                  </p>
-                </div>
-
-                <span className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-white/40 bg-black/40 text-white transition group-hover:bg-white group-hover:text-black">
-                  <Play className="ml-0.5 size-3.5 fill-current" />
-                </span>
-              </button>
-            ))}
-          </div>
         </section>
       </div>
 
@@ -526,12 +518,13 @@ export function StationExperience({
                 </DialogDescription>
               </DialogHeader>
               <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    toast.success(`Streaming ${flagship.title}`);
-                    setFlagshipInfoOpen(false);
-                  }}
+                <Link
+                  href={
+                    resolveWatchSlug(flagship.id)
+                      ? titleHref(brand.slug, flagship.id)
+                      : flagship.href
+                  }
+                  onClick={() => setFlagshipInfoOpen(false)}
                   className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-bold tracking-wider uppercase"
                   style={{
                     backgroundColor: brand.ctaBg,
@@ -540,7 +533,7 @@ export function StationExperience({
                 >
                   <Play className="size-3.5 fill-current" />
                   Play Video
-                </button>
+                </Link>
                 <Link
                   href="/library"
                   onClick={() => setFlagshipInfoOpen(false)}
@@ -553,186 +546,6 @@ export function StationExperience({
           </DialogContent>
         </Dialog>
       )}
-
-      {/* Selected Video Modal */}
-      <Dialog
-        open={selectedTitle !== null}
-        onOpenChange={(open) => {
-          if (!open) setSelectedTitle(null);
-        }}
-      >
-        {selectedTitle && (
-          <DialogContent
-            style={themedDialogStyle}
-            className="overflow-hidden border-[var(--brand-border)] bg-[var(--brand-card)] p-0 text-[var(--brand-ink)] sm:max-w-md"
-          >
-            <div className="bg-hero relative aspect-video w-full overflow-hidden">
-              <Image
-                src={selectedTitle.image}
-                alt={selectedTitle.title}
-                fill
-                className="object-cover"
-                sizes="460px"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-              <div className="absolute right-4 bottom-3 left-4 text-white">
-                <p className="font-mono text-[10px] tracking-[0.12em] text-white/75 uppercase">
-                  {selectedTitle.genre} · {selectedTitle.meta} ·{" "}
-                  {selectedTitle.resolution}
-                </p>
-                <h3 className="font-display text-2xl font-bold">
-                  {selectedTitle.title}
-                </h3>
-              </div>
-            </div>
-            <div className="space-y-4 p-5">
-              <DialogHeader>
-                <DialogTitle className="text-sm font-semibold text-[var(--brand-ink)]">
-                  {selectedTitle.categoryTag}
-                </DialogTitle>
-                <DialogDescription className="text-sm leading-relaxed text-[var(--brand-muted)]">
-                  {selectedTitle.synopsis}
-                </DialogDescription>
-              </DialogHeader>
-              <button
-                type="button"
-                onClick={() => {
-                  toast.success(`Playing ${selectedTitle.title}`);
-                  setSelectedTitle(null);
-                }}
-                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold tracking-wider uppercase"
-                style={{
-                  backgroundColor: brand.ctaBg,
-                  color: brand.ctaInk,
-                }}
-              >
-                <Play className="size-3.5 fill-current" />
-                Watch on {brand.wordmark}
-              </button>
-            </div>
-          </DialogContent>
-        )}
-      </Dialog>
-
-      {/* Continue Watching Resume Modal */}
-      <Dialog
-        open={activeContinue !== null}
-        onOpenChange={(open) => {
-          if (!open) setActiveContinue(null);
-        }}
-      >
-        {activeContinue && (
-          <DialogContent
-            style={themedDialogStyle}
-            className="overflow-hidden border-[var(--brand-border)] bg-[var(--brand-card)] p-0 text-[var(--brand-ink)] sm:max-w-md"
-          >
-            <div className="bg-hero relative aspect-video w-full overflow-hidden">
-              <Image
-                src={activeContinue.image}
-                alt={activeContinue.title}
-                fill
-                className="object-cover"
-                sizes="460px"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-              <div className="absolute right-4 bottom-3 left-4 text-white">
-                <p className="font-mono text-[10px] text-white/75 uppercase">
-                  {activeContinue.seasonEpisode} · {activeContinue.remaining}
-                </p>
-                <h3 className="font-display text-2xl font-bold">
-                  {activeContinue.title}
-                </h3>
-              </div>
-            </div>
-            <div className="space-y-4 p-5">
-              <DialogHeader>
-                <DialogTitle className="text-sm font-semibold text-[var(--brand-ink)]">
-                  {activeContinue.episode}
-                </DialogTitle>
-                <DialogDescription className="text-xs text-[var(--brand-muted)]">
-                  {activeContinue.progress}% watched
-                </DialogDescription>
-              </DialogHeader>
-              <button
-                type="button"
-                onClick={() => {
-                  toast.success(`Resuming ${activeContinue.title}`);
-                  setActiveContinue(null);
-                }}
-                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold tracking-wider uppercase"
-                style={{
-                  backgroundColor: brand.ctaBg,
-                  color: brand.ctaInk,
-                }}
-              >
-                <Play className="size-3.5 fill-current" />
-                Resume Video
-              </button>
-            </div>
-          </DialogContent>
-        )}
-      </Dialog>
-
-      {/* Live Channel Modal */}
-      <Dialog
-        open={activeLive !== null}
-        onOpenChange={(open) => {
-          if (!open) setActiveLive(null);
-        }}
-      >
-        {activeLive && (
-          <DialogContent
-            style={themedDialogStyle}
-            className="overflow-hidden border-[var(--brand-border)] bg-[var(--brand-card)] p-0 text-[var(--brand-ink)] sm:max-w-md"
-          >
-            <div className="bg-hero relative aspect-video w-full overflow-hidden">
-              <Image
-                src={activeLive.image}
-                alt={activeLive.name}
-                fill
-                className="object-cover"
-                sizes="460px"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-              <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold text-white uppercase">
-                <span className="size-1.5 rounded-full bg-emerald-400" />
-                Live Broadcast
-              </span>
-              <div className="absolute right-4 bottom-3 left-4 text-white">
-                <p className="text-xs text-white/75">{activeLive.label}</p>
-                <h3 className="font-display text-2xl font-bold">
-                  {activeLive.name}
-                </h3>
-              </div>
-            </div>
-            <div className="space-y-4 p-5">
-              <DialogHeader>
-                <DialogTitle className="text-sm font-semibold text-[var(--brand-ink)]">
-                  On Air Now: {activeLive.program}
-                </DialogTitle>
-                <DialogDescription className="text-sm text-[var(--brand-muted)]">
-                  24/7 live stream on {brand.name}.
-                </DialogDescription>
-              </DialogHeader>
-              <button
-                type="button"
-                onClick={() => {
-                  toast.success(`Tuned in to ${activeLive.name}`);
-                  setActiveLive(null);
-                }}
-                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold tracking-wider uppercase"
-                style={{
-                  backgroundColor: brand.ctaBg,
-                  color: brand.ctaInk,
-                }}
-              >
-                <Play className="size-3.5 fill-current" />
-                Watch Live
-              </button>
-            </div>
-          </DialogContent>
-        )}
-      </Dialog>
     </div>
   );
 }

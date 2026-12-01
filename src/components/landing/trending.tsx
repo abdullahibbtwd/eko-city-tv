@@ -3,7 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Play, TrendingUp } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Heart,
+  Play,
+  TrendingUp,
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,8 +23,29 @@ import {
   type BrandSlug,
   type TrendingItem,
 } from "@/lib/landing-content";
-import { brandHref } from "@/lib/brands";
+import { brandHref, titleHref } from "@/lib/brands";
+import { getWatchTitle, resolveWatchSlug } from "@/lib/player-content";
 import { cn } from "@/lib/utils";
+
+function trendingTitleHref(item: TrendingItem) {
+  const fallback = item.brand === "city" ? "city" : "eko";
+  const slug = resolveWatchSlug(item.id);
+  if (!slug) return brandHref(fallback);
+  const title = getWatchTitle(slug);
+  return titleHref(title?.brand ?? fallback, slug);
+}
+
+function cardMeta(item: TrendingItem) {
+  const watch = getWatchTitle(item.id);
+  return {
+    likes: watch?.likesLabel ?? "—",
+    views: watch?.viewsLabel ?? item.meta,
+    blurb:
+      item.synopsis.length > 78
+        ? `${item.synopsis.slice(0, 78).trimEnd()}…`
+        : item.synopsis,
+  };
+}
 
 export function TrendingRail({
   items = defaultTrending,
@@ -109,32 +137,56 @@ export function TrendingRail({
             onScroll={syncScrollButtons}
             className="no-scrollbar -mx-4 flex w-full snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 lg:gap-3.5"
           >
-            {list.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSelected(item)}
-                className="group border-hairline bg-hero hover:ambient-lift relative h-[92px] w-[60vw] max-w-[220px] shrink-0 snap-start overflow-hidden rounded-lg border text-left transition duration-300 hover:-translate-y-0.5 sm:w-[calc((100%-2*0.75rem)/3)] sm:max-w-none lg:h-[clamp(76px,10dvh,98px)] lg:w-[calc((100%-4*0.875rem)/5)]"
-              >
-                <Image
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  className="object-cover object-[center_22%] saturate-[0.95] transition duration-500 group-hover:scale-[1.04] group-hover:saturate-100"
-                  sizes="(max-width: 640px) 60vw, (max-width: 1024px) 32vw, 20vw"
-                />
-                <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,18,20,0.92)_0%,rgba(18,18,20,0.58)_52%,rgba(18,18,20,0.12)_100%)]" />
+            {list.map((item) => {
+              const meta = cardMeta(item);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelected(item)}
+                  className="group border-hairline bg-hero relative h-[108px] w-[64vw] max-w-[240px] shrink-0 snap-start overflow-hidden rounded-lg border text-left transition duration-300 sm:w-[calc((100%-2*0.75rem)/3)] sm:max-w-none lg:h-[clamp(96px,12dvh,112px)] lg:w-[calc((100%-4*0.875rem)/5)]"
+                >
+                  <Image
+                    src={item.image}
+                    alt={item.title}
+                    fill
+                    className="object-cover object-[center_22%] saturate-[0.95] transition duration-500 group-hover:scale-[1.05] group-hover:saturate-100"
+                    sizes="(max-width: 640px) 64vw, (max-width: 1024px) 32vw, 20vw"
+                  />
+                  <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,18,20,0.92)_0%,rgba(18,18,20,0.58)_52%,rgba(18,18,20,0.12)_100%)] transition duration-300 group-hover:bg-[linear-gradient(180deg,rgba(18,18,20,0.35)_0%,rgba(18,18,20,0.82)_55%,rgba(18,18,20,0.95)_100%)]" />
 
-                <div className="relative flex h-full flex-col justify-center px-3">
-                  <h3 className="max-w-[66%] text-[13px] leading-[1.08] font-extrabold tracking-tight text-white uppercase sm:text-sm">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-[9px] font-semibold tracking-[0.08em] text-white/65 uppercase">
-                    {item.genre} · {item.resolution}
-                  </p>
-                </div>
-              </button>
-            ))}
+                  {/* Default face — fades out on hover, size stays fixed */}
+                  <div className="relative flex h-full flex-col justify-center px-3 transition duration-300 group-hover:opacity-0">
+                    <h3 className="max-w-[70%] text-[13px] leading-[1.08] font-extrabold tracking-tight text-white uppercase sm:text-sm">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-[9px] font-semibold tracking-[0.08em] text-white/65 uppercase">
+                      {item.genre} · {item.resolution}
+                    </p>
+                  </div>
+
+                  {/* Hover details — absolute overlay so layout never collapses */}
+                  <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-1.5 p-3 opacity-0 transition duration-300 group-hover:opacity-100">
+                    <p className="line-clamp-2 text-[11px] leading-snug text-white/90">
+                      {meta.blurb}
+                    </p>
+                    <div className="flex items-center gap-3 text-[10px] font-semibold text-white/75">
+                      <span className="inline-flex items-center gap-1">
+                        <Heart className="size-3 fill-current text-[#f0a090]" />
+                        {meta.likes}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Eye className="size-3" />
+                        {meta.views}
+                      </span>
+                      <span className="ml-auto inline-flex size-6 items-center justify-center rounded-full bg-white/95 text-[#141413]">
+                        <Play className="ml-px size-2.5 fill-current" />
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           {canScrollRight && (
@@ -196,7 +248,7 @@ export function TrendingRail({
               </DialogHeader>
 
               <Link
-                href={brandHref(selected.brand === "city" ? "city" : "eko")}
+                href={trendingTitleHref(selected)}
                 onClick={() => setSelected(null)}
                 className={cn(
                   "inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold tracking-wider text-white uppercase transition",

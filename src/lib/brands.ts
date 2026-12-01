@@ -5,6 +5,13 @@ import {
   liveChannels,
   trending,
 } from "@/lib/landing-content";
+import {
+  getBrandWatchTitles,
+  titleHref,
+  watchHref,
+} from "@/lib/player-content";
+
+export { getBrandWatchTitles, titleHref, watchHref };
 
 export type BrandScheduleSlot = {
   id: string;
@@ -98,7 +105,6 @@ export const brandThemes: Record<BrandSlug, BrandTheme> = {
     nav: [
       { label: "Videos", href: "/eko", matchExact: true },
       { label: "Continue Watching", href: "/eko#continue-watching" },
-      { label: "Live TV", href: "/eko#live-tv" },
       { label: "My Library", href: "/library" },
     ],
   },
@@ -155,7 +161,6 @@ export const brandThemes: Record<BrandSlug, BrandTheme> = {
     nav: [
       { label: "Videos", href: "/city", matchExact: true },
       { label: "Continue Watching", href: "/city#continue-watching" },
-      { label: "Live TV", href: "/city#live-tv" },
       { label: "My Library", href: "/library" },
     ],
   },
@@ -180,10 +185,9 @@ export function getBrandContinueWatching(slug: BrandSlug) {
   return continueWatching.filter((item) => item.brand === slug);
 }
 
+/** Brand station catalogue — only this TV’s titles (no sister / “both”). */
 export function getBrandTrending(slug: BrandSlug) {
-  return trending.filter(
-    (item) => item.brand === slug || item.brand === "both",
-  );
+  return trending.filter((item) => item.brand === slug);
 }
 
 export function getBrandLiveChannels(slug: BrandSlug) {

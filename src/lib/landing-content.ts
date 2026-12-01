@@ -56,7 +56,6 @@ export const mobileCategories = [
   { label: "City TV", href: "/city" },
   { label: "Originals", href: "/#trending" },
   { label: "Series", href: "/#continue-watching" },
-  { label: "Live TV", href: "/#live-tv" },
   { label: "My Library", href: "/library" },
 ] as const;
 
@@ -73,7 +72,7 @@ export const heroSlides: HeroSlide[] = [
     cast: "Bimbo Ademoye, Femi Branch, Kehinde Bankole",
     image: "/media/landing/hero-aje.jpg",
     imageAlt: "AJÉ — EKO TV Original featuring regal West African ceremony",
-    href: "/eko",
+    href: "/eko/title/aje",
   },
   {
     id: "hero-lagos-life",
@@ -87,7 +86,7 @@ export const heroSlides: HeroSlide[] = [
     cast: "Tobi Bakre, Toni Tones, Deyemi Okanlawon",
     image: "/media/landing/continue-2.jpg",
     imageAlt: "Lagos Life — City TV Original series",
-    href: "/city",
+    href: "/city/title/lagos-life",
   },
   {
     id: "hero-festival-rivers",
@@ -101,7 +100,7 @@ export const heroSlides: HeroSlide[] = [
     cast: "Archival restoration · Oral history ensemble",
     image: "/media/landing/hero-eyo-festival.jpg",
     imageAlt: "Crown of Dust — EKO TV cultural documentary",
-    href: "/eko",
+    href: "/eko/title/crown-of-dust",
   },
   {
     id: "hero-sound-island",
@@ -115,7 +114,7 @@ export const heroSlides: HeroSlide[] = [
     cast: "Live from Lagos Mainland & Victoria Island",
     image: "/media/landing/live-1.jpg",
     imageAlt: "Sound of the Island — City TV music documentary",
-    href: "/city",
+    href: "/city/title/sound-of-the-island",
   },
   {
     id: "hero-other-side",
@@ -129,7 +128,7 @@ export const heroSlides: HeroSlide[] = [
     cast: "Shaffy Bello, Lateef Adedimeji, Sola Sobowale",
     image: "/media/landing/continue-3.jpg",
     imageAlt: "The Other Side — EKO TV historical drama",
-    href: "/eko",
+    href: "/eko/title/the-other-side",
   },
   {
     id: "hero-neon-mainland",
@@ -143,7 +142,7 @@ export const heroSlides: HeroSlide[] = [
     cast: "Mainland collectives · Late-night crews",
     image: "/media/landing/trend-5.jpg",
     imageAlt: "Neon Mainland — City TV nightlife documentary",
-    href: "/city",
+    href: "/city/title/neon-mainland",
   },
 ];
 
